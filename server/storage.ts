@@ -586,6 +586,17 @@ export class DatabaseStorage implements IStorage {
     return session || undefined;
   }
 
+  async getCompletedSessions(userId: string): Promise<CaseSession[]> {
+    const sessions = await db.select()
+      .from(caseSessions)
+      .where(and(
+        eq(caseSessions.userId, userId),
+        eq(caseSessions.status, "completed")
+      ))
+      .orderBy(caseSessions.completedAt);
+    return sessions;
+  }
+
   async getSessionsByUserId(userId: string): Promise<CaseSession[]> {
     return await db.select().from(caseSessions).where(eq(caseSessions.userId, userId)).orderBy(desc(caseSessions.startedAt));
   }
@@ -593,6 +604,74 @@ export class DatabaseStorage implements IStorage {
   async updateSession(id: string, updates: Partial<CaseSession>): Promise<CaseSession | undefined> {
     const [updated] = await db.update(caseSessions).set(updates).where(eq(caseSessions.id, id)).returning();
     return updated || undefined;
+  }
+
+  async completeSessionWithProgress(
+    sessionId: string,
+    sessionUpdates: Partial<CaseSession>,
+    userId: string,
+    department: string,
+    timeSpent: number
+  ): Promise<void> {
+    await db.transaction(async (tx) => {
+      // Update session only if it's in progress (prevent double completion)
+      const [updatedSession] = await tx.update(caseSessions)
+        .set(sessionUpdates)
+        .where(and(
+          eq(caseSessions.id, sessionId),
+          eq(caseSessions.status, "in_progress")
+        ))
+        .returning();
+
+      // If no session was updated, throw error to rollback transaction
+      if (!updatedSession) {
+        throw new Error("Session not found or already completed");
+      }
+
+      // Get or create user progress
+      const [progress] = await tx.select()
+        .from(userProgress)
+        .where(eq(userProgress.userId, userId));
+
+      const score = sessionUpdates.performance?.score || 0;
+
+      if (!progress) {
+        // Create initial progress
+        await tx.insert(userProgress).values({
+          userId,
+          completedCases: 1,
+          averageScore: score,
+          totalTimeSpent: timeSpent,
+          departmentStats: {
+            Finance: department === "Finance" ? 1 : 0,
+            Marketing: department === "Marketing" ? 1 : 0,
+            Operations: department === "Operations" ? 1 : 0,
+            Strategy: department === "Strategy" ? 1 : 0,
+          },
+        });
+      } else {
+        // Update existing progress
+        const newCompletedCases = progress.completedCases + 1;
+        const newAverageScore = Math.round(
+          (progress.averageScore * progress.completedCases + score) / newCompletedCases
+        );
+        const newTotalTimeSpent = progress.totalTimeSpent + timeSpent;
+        
+        const departmentStats = { ...progress.departmentStats };
+        if (department in departmentStats) {
+          departmentStats[department as keyof typeof departmentStats]++;
+        }
+
+        await tx.update(userProgress)
+          .set({
+            completedCases: newCompletedCases,
+            averageScore: newAverageScore,
+            totalTimeSpent: newTotalTimeSpent,
+            departmentStats,
+          })
+          .where(eq(userProgress.userId, userId));
+      }
+    });
   }
 
   // Progress

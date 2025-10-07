@@ -2,23 +2,26 @@ import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { Card } from "@/components/ui/card";
 import { BookOpen, Clock, TrendingUp, Award } from "lucide-react";
-import { UserProgress } from "@shared/schema";
+import { UserProgress, CaseSession } from "@shared/schema";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 
+type ProgressWithSessions = UserProgress & {
+  completedSessions?: CaseSession[];
+};
+
 export default function Dashboard() {
-  const { data: progress, isLoading } = useQuery<UserProgress>({
+  const { data: progress, isLoading } = useQuery<ProgressWithSessions>({
     queryKey: ["/api/progress"],
   });
 
-  // Mock performance data for the chart
-  const performanceData = [
-    { case: 1, score: 65 },
-    { case: 2, score: 72 },
-    { case: 3, score: 78 },
-    { case: 4, score: 75 },
-    { case: 5, score: 82 },
-    { case: 6, score: 88 },
-  ];
+  // Generate performance data from completed sessions
+  const performanceData = progress?.completedSessions
+    ?.filter(session => session.performance?.score)
+    .map((session, index) => ({
+      case: index + 1,
+      score: session.performance!.score,
+      date: new Date(session.completedAt!).toLocaleDateString(),
+    })) || [];
 
   if (isLoading) {
     return (

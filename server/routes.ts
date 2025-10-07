@@ -243,48 +243,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       performance.timeSpent = timeSpent;
 
-      await storage.updateSession(sessionId, {
-        status: "completed",
-        completedAt: new Date().toISOString(),
-        performance,
-      });
-
-      // Update or create user progress
-      let progress = await storage.getProgress(userId);
-      
-      if (!progress) {
-        // Create initial progress for user
-        progress = await storage.createProgress({
-          userId,
-          completedCases: 0,
-          averageScore: 0,
-          totalTimeSpent: 0,
-          departmentStats: {
-            Finance: 0,
-            Marketing: 0,
-            Operations: 0,
-            Strategy: 0,
-          },
-        });
-      }
-
-      const newCompletedCases = progress.completedCases + 1;
-      const newAverageScore = Math.round(
-        (progress.averageScore * progress.completedCases + performance.score) / newCompletedCases
+      // Complete session and update progress atomically in a transaction
+      await storage.completeSessionWithProgress(
+        sessionId,
+        {
+          status: "completed",
+          completedAt: new Date().toISOString(),
+          performance,
+        },
+        userId,
+        caseData.department,
+        timeSpent
       );
-      const newTotalTimeSpent = progress.totalTimeSpent + timeSpent;
-      
-      const departmentStats = { ...progress.departmentStats };
-      if (caseData.department in departmentStats) {
-        departmentStats[caseData.department as keyof typeof departmentStats]++;
-      }
-
-      await storage.updateProgress(userId, {
-        completedCases: newCompletedCases,
-        averageScore: newAverageScore,
-        totalTimeSpent: newTotalTimeSpent,
-        departmentStats,
-      });
 
       res.json({ success: true });
     } catch (error: any) {
@@ -314,7 +284,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      res.json(progress);
+      // Get completed sessions for performance history
+      const completedSessions = await storage.getCompletedSessions(userId);
+      
+      res.json({
+        ...progress,
+        completedSessions,
+      });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
