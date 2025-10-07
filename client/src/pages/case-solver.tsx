@@ -8,10 +8,11 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, Send, CheckCircle, StickyNote } from "lucide-react";
+import { Lightbulb, Send, CheckCircle, StickyNote, LogIn } from "lucide-react";
 import { Case, CaseSession } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/hooks/use-toast";
 
 export default function CaseSolver() {
   const [, params] = useRoute("/case/:id");
@@ -22,6 +23,7 @@ export default function CaseSolver() {
   const [notes, setNotes] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated } = useAuth();
+  const { toast } = useToast();
 
   const { data: savedNotes } = useQuery<any>({
     queryKey: [`/api/notes/${sessionId}`],
@@ -36,13 +38,25 @@ export default function CaseSolver() {
 
   const saveNotesMutation = useMutation({
     mutationFn: async (content: string) => {
-      return await apiRequest("POST", "/api/notes", { 
+      const response = await apiRequest("POST", "/api/notes", { 
         sessionId, 
         content 
       });
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/notes/${sessionId}`] });
+      toast({
+        title: "Notes Saved",
+        description: "Your notes have been saved successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: "Failed to save notes. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -59,51 +73,110 @@ export default function CaseSolver() {
   const startSessionMutation = useMutation({
     mutationFn: async () => {
       const response = await apiRequest("POST", "/api/sessions/start", { caseId });
-      return response;
+      return response.json();
     },
     onSuccess: (data) => {
       setSessionId(data.sessionId);
       refetchSession();
     },
+    onError: (error: Error) => {
+      if (error.message.includes("401")) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to start a case session.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to start session. Please try again.",
+          variant: "destructive",
+        });
+      }
+    },
   });
 
   const sendMessageMutation = useMutation({
     mutationFn: async (message: string) => {
-      return await apiRequest("POST", "/api/sessions/message", { 
+      const response = await apiRequest("POST", "/api/sessions/message", { 
         sessionId, 
         message 
       });
+      return response.json();
     },
     onSuccess: () => {
       refetchSession();
       setInput("");
     },
+    onError: (error: Error) => {
+      if (error.message.includes("401")) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to use the chat.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to send message. Please try again.",
+          variant: "destructive",
+        });
+      }
+    },
   });
 
   const requestHintMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/sessions/hint", { sessionId });
+      const response = await apiRequest("POST", "/api/sessions/hint", { sessionId });
+      return response.json();
     },
     onSuccess: () => {
       refetchSession();
+    },
+    onError: (error: Error) => {
+      if (error.message.includes("401")) {
+        toast({
+          title: "Authentication Required",
+          description: "Please log in to get hints.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Error",
+          description: "Failed to get hint. Please try again.",
+          variant: "destructive",
+        });
+      }
     },
   });
 
   const completeSessionMutation = useMutation({
     mutationFn: async () => {
-      return await apiRequest("POST", "/api/sessions/complete", { sessionId });
+      const response = await apiRequest("POST", "/api/sessions/complete", { sessionId });
+      return response.json();
     },
     onSuccess: () => {
       refetchSession();
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
+      toast({
+        title: "Case Completed!",
+        description: "Your performance has been evaluated.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: "Failed to complete case. Please try again.",
+        variant: "destructive",
+      });
     },
   });
 
   useEffect(() => {
-    if (caseId && !sessionId) {
+    if (caseId && !sessionId && isAuthenticated) {
       startSessionMutation.mutate();
     }
-  }, [caseId]);
+  }, [caseId, isAuthenticated]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -244,14 +317,38 @@ export default function CaseSolver() {
 
               {/* Messages */}
               <div className="flex-1 overflow-y-auto p-4">
-                {messages.map((msg, i) => (
-                  <ChatMessage key={i} {...msg} />
-                ))}
-                <div ref={messagesEndRef} />
+                {!isAuthenticated ? (
+                  <div className="flex h-full items-center justify-center">
+                    <div className="text-center max-w-xs">
+                      <div className="mb-4 flex justify-center">
+                        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                          <LogIn className="h-8 w-8 text-primary" />
+                        </div>
+                      </div>
+                      <h4 className="mb-2 font-serif text-lg font-bold text-foreground">Login Required</h4>
+                      <p className="mb-4 text-sm text-muted-foreground">
+                        Please log in to chat with the AI assistant and get personalized feedback on your analysis.
+                      </p>
+                      <a href="/api/login">
+                        <Button data-testid="button-chat-login">
+                          <LogIn className="mr-2 h-4 w-4" />
+                          Log In to Continue
+                        </Button>
+                      </a>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    {messages.map((msg, i) => (
+                      <ChatMessage key={i} {...msg} />
+                    ))}
+                    <div ref={messagesEndRef} />
+                  </>
+                )}
               </div>
 
               {/* Input Area */}
-              {!isCompleted && (
+              {!isCompleted && isAuthenticated && (
                 <div className="border-t p-4">
                   <div className="mb-2 flex gap-2">
                     <Button
