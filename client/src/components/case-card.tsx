@@ -1,9 +1,13 @@
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Clock, BookOpen } from "lucide-react";
+import { Clock, BookOpen, Bookmark } from "lucide-react";
 import { Link } from "wouter";
 import { Case } from "@shared/schema";
+import { useAuth } from "@/hooks/useAuth";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useState } from "react";
 
 import financeImg from "@assets/generated_images/Finance_trading_floor_charts_b652f38f.png";
 import marketingImg from "@assets/generated_images/Marketing_branding_creative_workspace_450883e5.png";
@@ -29,15 +33,51 @@ interface CaseCardProps {
 
 export function CaseCard({ case: caseData }: CaseCardProps) {
   const thumbnail = thumbnails[caseData.thumbnailCategory.toLowerCase()] || financeImg;
+  const { isAuthenticated } = useAuth();
+  const [isBookmarked, setIsBookmarked] = useState(false);
+
+  const { data: bookmarks } = useQuery<any[]>({
+    queryKey: ["/api/bookmarks"],
+    enabled: isAuthenticated,
+  });
+
+  const bookmarkMutation = useMutation({
+    mutationFn: async () => {
+      if (bookmarks?.some((b: any) => b.caseId === caseData.id)) {
+        await apiRequest("DELETE", `/api/bookmarks/${caseData.id}`);
+      } else {
+        await apiRequest("POST", "/api/bookmarks", { caseId: caseData.id });
+      }
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/bookmarks"] });
+    },
+  });
+
+  const bookmarked = bookmarks?.some((b: any) => b.caseId === caseData.id);
   
   return (
     <Card className="overflow-hidden hover-elevate transition-all duration-200" data-testid={`case-card-${caseData.id}`}>
-      <div className="aspect-[4/3] overflow-hidden">
+      <div className="aspect-[4/3] overflow-hidden relative">
         <img 
           src={thumbnail} 
           alt={caseData.title}
           className="h-full w-full object-cover"
         />
+        {isAuthenticated && (
+          <Button
+            size="icon"
+            variant="ghost"
+            className="absolute top-2 right-2 bg-background/80 backdrop-blur-sm hover:bg-background"
+            onClick={(e) => {
+              e.preventDefault();
+              bookmarkMutation.mutate();
+            }}
+            data-testid={`button-bookmark-${caseData.id}`}
+          >
+            <Bookmark className={`h-4 w-4 ${bookmarked ? 'fill-primary text-primary' : ''}`} />
+          </Button>
+        )}
       </div>
       <div className="p-6">
         <div className="mb-3 flex items-center gap-2">

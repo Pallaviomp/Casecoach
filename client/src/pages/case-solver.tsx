@@ -8,9 +8,10 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, Send, CheckCircle } from "lucide-react";
+import { Lightbulb, Send, CheckCircle, StickyNote } from "lucide-react";
 import { Case, CaseSession } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function CaseSolver() {
   const [, params] = useRoute("/case/:id");
@@ -18,7 +19,32 @@ export default function CaseSolver() {
   
   const [input, setInput] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
+  const [notes, setNotes] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const { isAuthenticated } = useAuth();
+
+  const { data: savedNotes } = useQuery<any>({
+    queryKey: [`/api/notes/${sessionId}`],
+    enabled: !!sessionId && isAuthenticated,
+  });
+
+  useEffect(() => {
+    if (savedNotes?.content) {
+      setNotes(savedNotes.content);
+    }
+  }, [savedNotes]);
+
+  const saveNotesMutation = useMutation({
+    mutationFn: async (content: string) => {
+      return await apiRequest("POST", "/api/notes", { 
+        sessionId, 
+        content 
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/notes/${sessionId}`] });
+    },
+  });
 
   const { data: caseData } = useQuery<Case>({
     queryKey: [`/api/cases/${caseId}`],
@@ -166,7 +192,7 @@ export default function CaseSolver() {
                   </ul>
                 </Card>
 
-                <Card className="p-6">
+                <Card className="mb-6 p-6">
                   <h2 className="mb-3 font-serif text-xl font-bold text-foreground">Key Questions</h2>
                   <ul className="space-y-2">
                     {caseData.keyQuestions.map((q, i) => (
@@ -177,6 +203,33 @@ export default function CaseSolver() {
                     ))}
                   </ul>
                 </Card>
+
+                {isAuthenticated && (
+                  <Card className="p-6">
+                    <div className="mb-3 flex items-center justify-between">
+                      <h2 className="font-serif text-xl font-bold text-foreground flex items-center gap-2">
+                        <StickyNote className="h-5 w-5" />
+                        My Notes
+                      </h2>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => saveNotesMutation.mutate(notes)}
+                        disabled={saveNotesMutation.isPending}
+                        data-testid="button-save-notes"
+                      >
+                        {saveNotesMutation.isPending ? "Saving..." : "Save Notes"}
+                      </Button>
+                    </div>
+                    <Textarea
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      placeholder="Take notes while solving this case..."
+                      className="min-h-[150px] resize-none"
+                      data-testid="input-notes"
+                    />
+                  </Card>
+                )}
               </>
             )}
           </div>

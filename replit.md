@@ -8,13 +8,16 @@ An interactive MBA case study platform with AI-powered consulting interview simu
 ✅ **AI-Powered Guidance** - Real-time hints and feedback during case solving using OpenAI GPT-5
 ✅ **Interactive Case Solver** - Chat-like interface simulating real consulting interviews
 ✅ **Performance Analytics** - Detailed post-case feedback with strengths, weaknesses, and recommendations
-✅ **Progress Dashboard** - Track completed cases, scores, time spent, and department performance
+✅ **Progress Dashboard** - Track completed cases, scores, time spent, and department performance with real historical trends
+✅ **User Authentication** - Secure login with Replit Auth (Google, GitHub, email) and session management
+✅ **Persistent Storage** - All user data, progress, and sessions saved to PostgreSQL database
 
 ## Tech Stack
 - **Frontend**: React + TypeScript, Wouter (routing), TailwindCSS, Shadcn UI
 - **Backend**: Express.js + TypeScript
+- **Database**: PostgreSQL (Neon) with Drizzle ORM
+- **Authentication**: Replit Auth with OIDC (Google, GitHub, email login)
 - **AI**: OpenAI GPT-5 for guidance, hints, and performance analysis
-- **Storage**: In-memory storage (MemStorage)
 - **State Management**: TanStack Query (React Query)
 
 ## Design System
@@ -56,28 +59,47 @@ An interactive MBA case study platform with AI-powered consulting interview simu
 
 ## API Endpoints
 
-### Cases
+### Authentication
+- `GET /api/login` - Redirect to Replit Auth login
+- `POST /api/logout` - Logout and end session
+- `GET /api/auth/user` - Get current authenticated user
+
+### Cases (Public)
 - `GET /api/cases` - Get all cases
 - `GET /api/cases/:id` - Get specific case
 
-### Sessions
-- `POST /api/sessions/start` - Start new case session
+### Sessions (Protected)
+- `POST /api/sessions/start` - Start new case session (requires auth)
   - Body: `{ caseId }`
   - Returns: `{ sessionId }`
-- `GET /api/sessions/:id` - Get session details
-- `POST /api/sessions/message` - Send message and get AI feedback
+- `GET /api/sessions/:id` - Get session details (requires auth, ownership verified)
+- `POST /api/sessions/message` - Send message and get AI feedback (requires auth)
   - Body: `{ sessionId, message }`
-- `POST /api/sessions/hint` - Request hint from AI
+- `POST /api/sessions/hint` - Request hint from AI (requires auth)
   - Body: `{ sessionId }`
-- `POST /api/sessions/complete` - Complete session and get performance analysis
+- `POST /api/sessions/complete` - Complete session and get performance analysis (requires auth)
   - Body: `{ sessionId }`
+  - Uses atomic transaction to update session and progress together
 
-### Progress
-- `GET /api/progress` - Get user progress stats
+### Progress (Protected)
+- `GET /api/progress` - Get user progress stats with completed sessions history (requires auth)
+
+### Bookmarks (Protected)
+- `GET /api/bookmarks` - Get user's bookmarked cases (requires auth)
+- `POST /api/bookmarks` - Bookmark a case (requires auth)
+  - Body: `{ caseId }`
+- `DELETE /api/bookmarks/:caseId` - Remove bookmark (requires auth)
+
+### Notes (Protected)
+- `GET /api/notes/:sessionId` - Get notes for a session (requires auth)
+- `POST /api/notes` - Create or update note (requires auth)
+  - Body: `{ sessionId, content }`
 
 ## Environment Variables
 - `OPENAI_API_KEY` - OpenAI API key for AI-powered features (required)
-- `SESSION_SECRET` - Session secret for Express (auto-generated)
+- `SESSION_SECRET` - Session secret for Express sessions
+- `DATABASE_URL` - PostgreSQL connection string (auto-configured)
+- `REPL_ID`, `REPLIT_DEPLOYMENT` - Replit Auth configuration (auto-configured)
 
 ## Key User Journeys
 
@@ -129,17 +151,33 @@ The platform uses OpenAI GPT-5 for:
 3. **Performance Analysis** - Evaluates overall performance with specific strengths/weaknesses
 4. **Personalized Recommendations** - Suggests relevant cases for skill development
 
-## Recent Changes
-- Fixed React Query keys to use full endpoint URLs with IDs
-- Implemented comprehensive 40-case library across all departments
-- Added proper session state management and refetching
-- Configured design tokens for specified color palette
-- Generated hero and category thumbnail images
+## Recent Changes (2025-10-07)
+
+### ✅ Completed Features
+1. **Database Migration** - Migrated from in-memory to PostgreSQL with complete schema (users, cases, sessions, progress, bookmarks, notes)
+2. **User Authentication** - Implemented Replit Auth with OIDC supporting Google, GitHub, and email login
+   - Secure session management with httpOnly cookies
+   - Protected routes with ownership verification
+   - Graceful 401 handling for unauthenticated users
+3. **Persistent Progress Tracking** - All user data now persists across sessions
+   - Atomic transaction for session completion (prevents data inconsistency)
+   - Real performance trends from completed sessions (no mock data)
+   - Dashboard shows historical performance with proper user-scoped queries
+4. **Bookmarks & Notes System** - Backend API ready for case bookmarking and session note-taking
+
+### 🔧 Technical Improvements
+- Session completion uses Drizzle transactions with rollback protection
+- Prevents double-completion with status checks in atomic operations
+- Dashboard performance chart now uses real completed session data
+- All protected endpoints verify user ownership before data access
 
 ## Future Enhancements
-- User authentication and persistent storage
-- Case bookmarking and note-taking
-- Collaborative case solving features
-- Video explanations for completed cases
-- User-contributed case library
-- Advanced analytics and skill tracking
+- ✅ ~~User authentication~~ (Completed)
+- ✅ ~~Persistent storage~~ (Completed)
+- 🚧 Case bookmarking UI (backend ready, UI pending)
+- 🚧 Session note-taking UI (backend ready, UI pending)
+- 📋 Collaborative case solving features
+- 📋 Video explanations for completed cases
+- 📋 User-contributed case library
+- 📋 Peer comparison and leaderboards
+- 📋 Advanced analytics and skill tracking

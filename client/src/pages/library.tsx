@@ -4,17 +4,28 @@ import { Navbar } from "@/components/navbar";
 import { CaseCard } from "@/components/case-card";
 import { CaseFilters } from "@/components/case-filters";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Search } from "lucide-react";
 import { Case } from "@shared/schema";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Library() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedDepartment, setSelectedDepartment] = useState("All");
   const [selectedDifficulty, setSelectedDifficulty] = useState("All");
+  const { isAuthenticated } = useAuth();
 
   const { data: cases = [], isLoading } = useQuery<Case[]>({
     queryKey: ["/api/cases"],
   });
+
+  const { data: bookmarks = [] } = useQuery<any[]>({
+    queryKey: ["/api/bookmarks"],
+    enabled: isAuthenticated,
+  });
+
+  const bookmarkedCaseIds = new Set(bookmarks.map((b: any) => b.caseId));
+  const bookmarkedCases = cases.filter(c => bookmarkedCaseIds.has(c.id));
 
   const filteredCases = cases.filter((caseItem) => {
     const matchesSearch = caseItem.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -53,40 +64,93 @@ export default function Library() {
           </div>
         </div>
 
-        <div className="flex gap-8">
-          {/* Filters Sidebar */}
-          <aside className="hidden w-64 shrink-0 lg:block">
-            <div className="sticky top-24">
-              <CaseFilters
-                selectedDepartment={selectedDepartment}
-                selectedDifficulty={selectedDifficulty}
-                onDepartmentChange={setSelectedDepartment}
-                onDifficultyChange={setSelectedDifficulty}
-              />
-            </div>
-          </aside>
+        <Tabs defaultValue="all" className="w-full">
+          {isAuthenticated && (
+            <TabsList className="mb-8" data-testid="tabs-library">
+              <TabsTrigger value="all" data-testid="tab-all-cases">All Cases</TabsTrigger>
+              <TabsTrigger value="bookmarked" data-testid="tab-bookmarked">
+                Bookmarked ({bookmarkedCases.length})
+              </TabsTrigger>
+            </TabsList>
+          )}
 
-          {/* Cases Grid */}
-          <div className="flex-1">
-            {isLoading ? (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {[...Array(6)].map((_, i) => (
-                  <div key={i} className="h-96 animate-pulse rounded-lg bg-card" data-testid={`skeleton-${i}`} />
-                ))}
+          <TabsContent value="all">
+            <div className="flex gap-8">
+              {/* Filters Sidebar */}
+              <aside className="hidden w-64 shrink-0 lg:block">
+                <div className="sticky top-24">
+                  <CaseFilters
+                    selectedDepartment={selectedDepartment}
+                    selectedDifficulty={selectedDifficulty}
+                    onDepartmentChange={setSelectedDepartment}
+                    onDifficultyChange={setSelectedDifficulty}
+                  />
+                </div>
+              </aside>
+
+              {/* Cases Grid */}
+              <div className="flex-1">
+                {isLoading ? (
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {[...Array(6)].map((_, i) => (
+                      <div key={i} className="h-96 animate-pulse rounded-lg bg-card" data-testid={`skeleton-${i}`} />
+                    ))}
+                  </div>
+                ) : filteredCases.length === 0 ? (
+                  <div className="rounded-lg border border-dashed p-12 text-center" data-testid="empty-state">
+                    <p className="text-muted-foreground">No cases found matching your criteria</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {filteredCases.map((caseItem) => (
+                      <CaseCard key={caseItem.id} case={caseItem} />
+                    ))}
+                  </div>
+                )}
               </div>
-            ) : filteredCases.length === 0 ? (
-              <div className="rounded-lg border border-dashed p-12 text-center" data-testid="empty-state">
-                <p className="text-muted-foreground">No cases found matching your criteria</p>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="bookmarked">
+            <div className="flex gap-8">
+              {/* Filters Sidebar */}
+              <aside className="hidden w-64 shrink-0 lg:block">
+                <div className="sticky top-24">
+                  <CaseFilters
+                    selectedDepartment={selectedDepartment}
+                    selectedDifficulty={selectedDifficulty}
+                    onDepartmentChange={setSelectedDepartment}
+                    onDifficultyChange={setSelectedDifficulty}
+                  />
+                </div>
+              </aside>
+
+              {/* Bookmarked Cases Grid */}
+              <div className="flex-1">
+                {bookmarkedCases.length === 0 ? (
+                  <div className="rounded-lg border border-dashed p-12 text-center" data-testid="empty-bookmarks">
+                    <p className="text-muted-foreground">You haven't bookmarked any cases yet</p>
+                  </div>
+                ) : (
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                    {bookmarkedCases
+                      .filter((caseItem) => {
+                        const matchesSearch = caseItem.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                             caseItem.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                             caseItem.industry.toLowerCase().includes(searchQuery.toLowerCase());
+                        const matchesDepartment = selectedDepartment === "All" || caseItem.department === selectedDepartment;
+                        const matchesDifficulty = selectedDifficulty === "All" || caseItem.difficulty === selectedDifficulty;
+                        return matchesSearch && matchesDepartment && matchesDifficulty;
+                      })
+                      .map((caseItem) => (
+                        <CaseCard key={caseItem.id} case={caseItem} />
+                      ))}
+                  </div>
+                )}
               </div>
-            ) : (
-              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                {filteredCases.map((caseItem) => (
-                  <CaseCard key={caseItem.id} case={caseItem} />
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
