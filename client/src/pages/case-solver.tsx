@@ -21,12 +21,12 @@ export default function CaseSolver() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { data: caseData } = useQuery<Case>({
-    queryKey: ["/api/cases", caseId],
+    queryKey: [`/api/cases/${caseId}`],
     enabled: !!caseId,
   });
 
   const { data: session, refetch: refetchSession } = useQuery<CaseSession>({
-    queryKey: ["/api/sessions", sessionId],
+    queryKey: [`/api/sessions/${sessionId}`],
     enabled: !!sessionId,
   });
 
@@ -37,6 +37,7 @@ export default function CaseSolver() {
     },
     onSuccess: (data) => {
       setSessionId(data.sessionId);
+      refetchSession();
     },
   });
 
