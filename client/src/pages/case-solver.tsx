@@ -1,0 +1,241 @@
+import { useState, useEffect, useRef } from "react";
+import { useRoute } from "wouter";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { Navbar } from "@/components/navbar";
+import { ChatMessage } from "@/components/chat-message";
+import { PerformanceSummary } from "@/components/performance-summary";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Lightbulb, Send, CheckCircle } from "lucide-react";
+import { Case, CaseSession } from "@shared/schema";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+
+export default function CaseSolver() {
+  const [, params] = useRoute("/case/:id");
+  const caseId = params?.id;
+  
+  const [input, setInput] = useState("");
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const { data: caseData } = useQuery<Case>({
+    queryKey: ["/api/cases", caseId],
+    enabled: !!caseId,
+  });
+
+  const { data: session, refetch: refetchSession } = useQuery<CaseSession>({
+    queryKey: ["/api/sessions", sessionId],
+    enabled: !!sessionId,
+  });
+
+  const startSessionMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/sessions/start", { caseId });
+      return response;
+    },
+    onSuccess: (data) => {
+      setSessionId(data.sessionId);
+    },
+  });
+
+  const sendMessageMutation = useMutation({
+    mutationFn: async (message: string) => {
+      return await apiRequest("POST", "/api/sessions/message", { 
+        sessionId, 
+        message 
+      });
+    },
+    onSuccess: () => {
+      refetchSession();
+      setInput("");
+    },
+  });
+
+  const requestHintMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", "/api/sessions/hint", { sessionId });
+    },
+    onSuccess: () => {
+      refetchSession();
+    },
+  });
+
+  const completeSessionMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", "/api/sessions/complete", { sessionId });
+    },
+    onSuccess: () => {
+      refetchSession();
+      queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
+    },
+  });
+
+  useEffect(() => {
+    if (caseId && !sessionId) {
+      startSessionMutation.mutate();
+    }
+  }, [caseId]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [session?.messages]);
+
+  const handleSend = () => {
+    if (input.trim() && !sendMessageMutation.isPending) {
+      sendMessageMutation.mutate(input);
+    }
+  };
+
+  const handleKeyPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  if (!caseData) {
+    return (
+      <div className="min-h-screen bg-background">
+        <Navbar />
+        <div className="flex h-[calc(100vh-4rem)] items-center justify-center">
+          <div className="text-center">
+            <div className="mb-4 h-12 w-12 animate-spin rounded-full border-4 border-primary border-t-transparent mx-auto" />
+            <p className="text-muted-foreground">Loading case...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const isCompleted = session?.status === "completed";
+  const messages = session?.messages || [];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      
+      <div className="container mx-auto max-w-7xl px-6 py-8">
+        {/* Case Header */}
+        <div className="mb-6 flex items-start justify-between gap-4">
+          <div>
+            <h1 className="mb-2 font-serif text-3xl font-bold text-foreground" data-testid="text-case-title">
+              {caseData.title}
+            </h1>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline">{caseData.department}</Badge>
+              <Badge>{caseData.difficulty}</Badge>
+              <Badge variant="outline">{caseData.industry}</Badge>
+            </div>
+          </div>
+          {!isCompleted && (
+            <Button 
+              onClick={() => completeSessionMutation.mutate()}
+              disabled={completeSessionMutation.isPending || messages.length < 3}
+              data-testid="button-complete-case"
+            >
+              <CheckCircle className="mr-2 h-4 w-4" />
+              Complete Case
+            </Button>
+          )}
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Case Content */}
+          <div className="lg:col-span-2">
+            {isCompleted && session.performance ? (
+              <PerformanceSummary {...session.performance} />
+            ) : (
+              <>
+                <Card className="mb-6 p-6">
+                  <h2 className="mb-3 font-serif text-xl font-bold text-foreground">Context</h2>
+                  <p className="text-sm leading-relaxed text-foreground">{caseData.context}</p>
+                </Card>
+
+                <Card className="mb-6 p-6">
+                  <h2 className="mb-3 font-serif text-xl font-bold text-foreground">Objectives</h2>
+                  <ul className="space-y-2">
+                    {caseData.objectives.map((obj, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
+                        <span className="text-foreground">{obj}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+
+                <Card className="p-6">
+                  <h2 className="mb-3 font-serif text-xl font-bold text-foreground">Key Questions</h2>
+                  <ul className="space-y-2">
+                    {caseData.keyQuestions.map((q, i) => (
+                      <li key={i} className="flex items-start gap-2 text-sm">
+                        <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-secondary" />
+                        <span className="text-foreground">{q}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </Card>
+              </>
+            )}
+          </div>
+
+          {/* Chat Interface */}
+          <div className="lg:col-span-1">
+            <Card className="flex h-[600px] flex-col">
+              <div className="border-b p-4">
+                <h3 className="font-serif text-lg font-bold text-foreground">AI Assistant</h3>
+                <p className="text-xs text-muted-foreground">Get hints and feedback in real-time</p>
+              </div>
+
+              {/* Messages */}
+              <div className="flex-1 overflow-y-auto p-4">
+                {messages.map((msg, i) => (
+                  <ChatMessage key={i} {...msg} />
+                ))}
+                <div ref={messagesEndRef} />
+              </div>
+
+              {/* Input Area */}
+              {!isCompleted && (
+                <div className="border-t p-4">
+                  <div className="mb-2 flex gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => requestHintMutation.mutate()}
+                      disabled={requestHintMutation.isPending}
+                      className="gap-1"
+                      data-testid="button-request-hint"
+                    >
+                      <Lightbulb className="h-3.5 w-3.5" />
+                      Hint
+                    </Button>
+                  </div>
+                  <div className="flex gap-2">
+                    <Textarea
+                      value={input}
+                      onChange={(e) => setInput(e.target.value)}
+                      onKeyDown={handleKeyPress}
+                      placeholder="Share your analysis or ask a question..."
+                      className="min-h-[60px] resize-none"
+                      data-testid="input-message"
+                    />
+                    <Button 
+                      onClick={handleSend}
+                      disabled={!input.trim() || sendMessageMutation.isPending}
+                      size="icon"
+                      data-testid="button-send"
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

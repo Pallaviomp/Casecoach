@@ -16,7 +16,7 @@
 
   --background: 0 0% 98%;
 
-  --foreground: 210 15% 20%;
+  --foreground: 210 20% 19%;
 
   --border: 0 0% 88%;
 
@@ -52,9 +52,9 @@
 
   --primary-foreground: 0 0% 98%;
 
-  --secondary: 0 0% 91%;
+  --secondary: 29 87% 51%;
 
-  --secondary-foreground: 210 15% 20%;
+  --secondary-foreground: 0 0% 98%;
 
   --muted: 210 6% 92%;
 
@@ -70,11 +70,13 @@
 
   --input: 0 0% 75%;
   --ring: 211 55% 23%;
-  --chart-1: 211 55% 30%;
-  --chart-2: 37 90% 51%;
+  --chart-1: 211 55% 23%;
+  --chart-2: 29 87% 51%;
   --chart-3: 145 50% 45%;
-  --chart-4: 24 80% 52%;
-  --chart-5: 211 45% 40%;
+  --chart-4: 4 74% 56%;
+  --chart-5: 210 20% 50%;
+  
+  --success: 145 50% 45%;
 
   --font-sans: Open Sans, sans-serif;
   --font-serif: Merriweather, Georgia, serif;
@@ -170,9 +172,9 @@
 
   --primary-foreground: 0 0% 98%;
 
-  --secondary: 210 5% 18%;
+  --secondary: 29 87% 51%;
 
-  --secondary-foreground: 0 0% 95%;
+  --secondary-foreground: 0 0% 98%;
 
   --muted: 210 6% 16%;
 
@@ -189,10 +191,12 @@
   --input: 210 5% 35%;
   --ring: 211 55% 35%;
   --chart-1: 211 55% 65%;
-  --chart-2: 37 90% 60%;
+  --chart-2: 29 87% 60%;
   --chart-3: 145 50% 60%;
-  --chart-4: 24 80% 62%;
-  --chart-5: 211 45% 70%;
+  --chart-4: 4 74% 60%;
+  --chart-5: 210 20% 70%;
+  
+  --success: 145 50% 60%;
 
   --shadow-2xs: 0px 1px 2px 0px hsl(0 0% 0% / 0.30);
   --shadow-xs: 0px 1px 3px 0px hsl(0 0% 0% / 0.40);
