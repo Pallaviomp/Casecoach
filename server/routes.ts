@@ -156,6 +156,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ success: true });
     } catch (error: any) {
+      console.error("Error in /api/sessions/message:", error);
       res.status(500).json({ error: error.message });
     }
   });
