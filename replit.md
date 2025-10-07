@@ -11,6 +11,8 @@ An interactive MBA case study platform with AI-powered consulting interview simu
 ✅ **Progress Dashboard** - Track completed cases, scores, time spent, and department performance with real historical trends
 ✅ **User Authentication** - Secure login with Replit Auth (Google, GitHub, email) and session management
 ✅ **Persistent Storage** - All user data, progress, and sessions saved to PostgreSQL database
+✅ **Case Bookmarking** - Save interesting cases for later with bookmark toggle and dedicated "Bookmarked" tab
+✅ **Session Notes** - Take and save notes while solving cases, auto-loaded on return to session
 
 ## Tech Stack
 - **Frontend**: React + TypeScript, Wouter (routing), TailwindCSS, Shadcn UI
@@ -112,6 +114,9 @@ Library → Start Case → Read context/objectives → Interact with AI → Requ
 ### 3. Tracking Progress
 Dashboard → View stats (completed cases, avg score, time spent) → See department performance → Review progress chart
 
+### 4. Bookmarking & Note-Taking
+Library → Bookmark case → View "Bookmarked" tab → Start case → Take notes → Save notes → Notes persist on return
+
 ## Design Guidelines
 All UI implementations follow `design_guidelines.md`:
 - Clean card-based layouts for case listings
@@ -163,19 +168,24 @@ The platform uses OpenAI GPT-5 for:
    - Atomic transaction for session completion (prevents data inconsistency)
    - Real performance trends from completed sessions (no mock data)
    - Dashboard shows historical performance with proper user-scoped queries
-4. **Bookmarks & Notes System** - Backend API ready for case bookmarking and session note-taking
+4. **Case Bookmarking & Notes** - Full bookmarking and note-taking functionality
+   - Bookmark toggle buttons on case cards (authenticated users only)
+   - "Bookmarked" tab in library with count and filters
+   - Notes panel in case solver with auto-load and save
+   - All mutations properly invalidate cache for instant UI updates
 
 ### 🔧 Technical Improvements
 - Session completion uses Drizzle transactions with rollback protection
 - Prevents double-completion with status checks in atomic operations
 - Dashboard performance chart now uses real completed session data
 - All protected endpoints verify user ownership before data access
+- Bookmark and notes features hidden for unauthenticated users
 
 ## Future Enhancements
 - ✅ ~~User authentication~~ (Completed)
 - ✅ ~~Persistent storage~~ (Completed)
-- 🚧 Case bookmarking UI (backend ready, UI pending)
-- 🚧 Session note-taking UI (backend ready, UI pending)
+- ✅ ~~Case bookmarking~~ (Completed)
+- ✅ ~~Session note-taking~~ (Completed)
 - 📋 Collaborative case solving features
 - 📋 Video explanations for completed cases
 - 📋 User-contributed case library
