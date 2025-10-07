@@ -20,6 +20,7 @@ export const sessions = pgTable(
 // Users Table (Replit Auth compatible)
 export const users = pgTable("users", {
   id: varchar("id").primaryKey(), // Replit provides the ID from OIDC claims.sub
+  username: varchar("username"),
   email: varchar("email").unique(),
   firstName: varchar("first_name"),
   lastName: varchar("last_name"),
