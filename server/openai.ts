@@ -31,7 +31,7 @@ Focus on helping them think through the problem using frameworks like Porter's F
     model: "llama-3.3-70b-versatile",
     messages: [
       { role: "system", content: systemPrompt },
-      ...caseContext.conversationHistory.slice(-6), // Last 6 messages for context
+      ...caseContext.conversationHistory.slice(-6).map(msg => ({ role: msg.role, content: msg.content })),
       { role: "user", content: "I need a hint to make progress on this case." }
     ],
     max_tokens: 300,
@@ -54,7 +54,7 @@ Be encouraging but rigorous. Use business frameworks and terminology appropriate
     model: "llama-3.3-70b-versatile",
     messages: [
       { role: "system", content: systemPrompt },
-      ...caseContext.conversationHistory.slice(-6),
+      ...caseContext.conversationHistory.slice(-6).map(msg => ({ role: msg.role, content: msg.content })),
       { role: "user", content: userMessage }
     ],
     max_tokens: 400,
