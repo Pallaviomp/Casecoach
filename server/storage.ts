@@ -2,7 +2,7 @@ import {
   type Case, type InsertCase, cases,
   type CaseSession, type InsertCaseSession, caseSessions,
   type UserProgress, type InsertUserProgress, userProgress,
-  type User, type InsertUser, users,
+  type User, type UpsertUser, users,
   type Bookmark, type InsertBookmark, bookmarks,
   type SessionNote, type InsertSessionNote, sessionNotes
 } from "@shared/schema";
@@ -10,10 +10,9 @@ import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
-  // Users
+  // Users (Replit Auth)
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(insertUser: InsertUser): Promise<User>;
+  upsertUser(user: UpsertUser): Promise<User>;
   
   // Cases
   getAllCases(): Promise<Case[]>;
@@ -45,19 +44,24 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
-  // Users
+  // Users (Replit Auth)
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user || undefined;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    const [user] = await db.select().from(users).where(eq(users.username, username));
-    return user || undefined;
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
+  async upsertUser(userData: UpsertUser): Promise<User> {
+    const [user] = await db
+      .insert(users)
+      .values(userData)
+      .onConflictDoUpdate({
+        target: users.id,
+        set: {
+          ...userData,
+          updatedAt: new Date(),
+        },
+      })
+      .returning();
     return user;
   }
 
