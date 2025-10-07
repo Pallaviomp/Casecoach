@@ -6,6 +6,16 @@ import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   
+  // Initialize database (seed cases)
+  app.post("/api/init", async (req, res) => {
+    try {
+      await storage.seedCases();
+      res.json({ success: true, message: "Database initialized" });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+  
   // Get all cases
   app.get("/api/cases", async (req, res) => {
     try {

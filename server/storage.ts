@@ -1,52 +1,85 @@
 import { 
-  type Case, type InsertCase,
-  type CaseSession, type InsertCaseSession,
-  type UserProgress, type InsertUserProgress
+  type Case, type InsertCase, cases,
+  type CaseSession, type InsertCaseSession, caseSessions,
+  type UserProgress, type InsertUserProgress, userProgress,
+  type User, type InsertUser, users,
+  type Bookmark, type InsertBookmark, bookmarks,
+  type SessionNote, type InsertSessionNote, sessionNotes
 } from "@shared/schema";
-import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, and, desc } from "drizzle-orm";
 
 export interface IStorage {
+  // Users
+  getUser(id: string): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(insertUser: InsertUser): Promise<User>;
+  
   // Cases
   getAllCases(): Promise<Case[]>;
   getCaseById(id: string): Promise<Case | undefined>;
+  seedCases(): Promise<void>;
   
   // Sessions
   createSession(session: InsertCaseSession): Promise<CaseSession>;
   getSessionById(id: string): Promise<CaseSession | undefined>;
+  getSessionsByUserId(userId: string): Promise<CaseSession[]>;
   updateSession(id: string, updates: Partial<CaseSession>): Promise<CaseSession | undefined>;
   
   // Progress
-  getProgress(): Promise<UserProgress>;
-  updateProgress(updates: Partial<UserProgress>): Promise<UserProgress>;
+  getProgress(userId: string): Promise<UserProgress | undefined>;
+  createProgress(insertProgress: InsertUserProgress): Promise<UserProgress>;
+  updateProgress(userId: string, updates: Partial<UserProgress>): Promise<UserProgress | undefined>;
+  
+  // Bookmarks
+  getBookmarksByUserId(userId: string): Promise<Bookmark[]>;
+  createBookmark(insertBookmark: InsertBookmark): Promise<Bookmark>;
+  deleteBookmark(userId: string, caseId: string): Promise<void>;
+  checkBookmark(userId: string, caseId: string): Promise<boolean>;
+  
+  // Notes
+  getNotesBySessionId(sessionId: string): Promise<SessionNote[]>;
+  createNote(insertNote: InsertSessionNote): Promise<SessionNote>;
+  updateNote(id: string, content: string): Promise<SessionNote | undefined>;
+  deleteNote(id: string): Promise<void>;
 }
 
-export class MemStorage implements IStorage {
-  private cases: Map<string, Case>;
-  private sessions: Map<string, CaseSession>;
-  private progress: UserProgress;
-
-  constructor() {
-    this.cases = new Map();
-    this.sessions = new Map();
-    this.progress = {
-      id: randomUUID(),
-      completedCases: 0,
-      averageScore: 0,
-      totalTimeSpent: 0,
-      departmentStats: {
-        Finance: 0,
-        Marketing: 0,
-        Operations: 0,
-        Strategy: 0,
-      },
-    };
-    
-    this.seedCases();
+export class DatabaseStorage implements IStorage {
+  // Users
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
   }
 
-  private seedCases() {
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  // Cases
+  async getAllCases(): Promise<Case[]> {
+    return await db.select().from(cases);
+  }
+
+  async getCaseById(id: string): Promise<Case | undefined> {
+    const [caseData] = await db.select().from(cases).where(eq(cases.id, id));
+    return caseData || undefined;
+  }
+
+  async seedCases(): Promise<void> {
+    // Check if cases already exist
+    const existingCases = await this.getAllCases();
+    if (existingCases.length > 0) {
+      return; // Already seeded
+    }
+
     const casesData: InsertCase[] = [
-      // Finance Cases
+      // Finance Cases (10)
       {
         title: "Tech Startup Valuation Challenge",
         department: "Finance",
@@ -123,24 +156,24 @@ export class MemStorage implements IStorage {
         title: "Dividend Policy Design",
         department: "Finance",
         industry: "Utilities",
-        difficulty: "Easy",
-        description: "Establish a sustainable dividend policy for a utility company balancing shareholder returns with growth investments.",
-        context: "A regulated utility generates stable cash flows of $400M annually. Current dividend payout ratio is 45%, but shareholders are demanding higher returns. The company also needs to invest $200M annually in grid modernization over the next 5 years. Management is considering raising the payout ratio to 60% or implementing a share buyback program.",
-        objectives: ["Design sustainable dividend policy", "Balance growth investments with returns", "Assess financial flexibility"],
-        keyQuestions: ["What payout ratio is sustainable long-term?", "Should the company prioritize dividends or buybacks?", "How will this affect the balance sheet and credit rating?"],
-        estimatedTime: 25,
+        difficulty: "Medium",
+        description: "Design a sustainable dividend policy for a regulated utility balancing shareholder returns and growth investment.",
+        context: "A regulated electric utility generates $500M annual free cash flow and currently pays a 60% payout ratio ($300M dividends). They need $250M annually for grid modernization over the next 5 years. Shareholders expect 5% annual dividend growth. The company is considering adjusting its payout ratio or issuing new equity.",
+        objectives: ["Design sustainable dividend policy", "Balance growth capex and shareholder returns", "Assess financing alternatives"],
+        keyQuestions: ["What payout ratio is sustainable long-term?", "Should they cut dividend growth or issue equity?", "How will the market react to policy changes?"],
+        estimatedTime: 35,
         thumbnailCategory: "finance",
       },
       {
-        title: "Forex Hedging Strategy",
+        title: "FX Hedging Strategy",
         department: "Finance",
         industry: "Manufacturing",
-        difficulty: "Medium",
-        description: "Design a comprehensive FX hedging program for a manufacturer with significant international exposure.",
-        context: "A US manufacturer generates 60% of revenue internationally (30% EUR, 20% CNY, 10% GBP). COGS is 70% domestic. The strong dollar has compressed margins by 300bps over the past year. The CFO needs a hedging strategy that protects margins while maintaining flexibility for competitive pricing.",
-        objectives: ["Quantify FX exposure and risk", "Design appropriate hedging strategy", "Evaluate hedging instruments and costs"],
-        keyQuestions: ["What percentage of exposure should be hedged?", "Which instruments are most cost-effective?", "How should we balance protection vs. upside capture?"],
-        estimatedTime: 40,
+        difficulty: "Hard",
+        description: "Develop a foreign exchange hedging strategy for a manufacturer with significant international exposure.",
+        context: "A US manufacturer generates 60% of revenue in EUR and GBP but has USD cost base. Annual foreign currency exposure: €400M and £200M. The CFO is concerned about FX volatility impacting margins. Current hedging: 30% of exposure using forwards. They're debating whether to increase hedge ratio, use options, or accept FX risk.",
+        objectives: ["Assess FX risk exposure and impact", "Design optimal hedging strategy", "Evaluate hedging instruments and costs"],
+        keyQuestions: ["What hedge ratio optimizes risk/return?", "Should they use forwards, options, or both?", "How does hedging affect financial reporting?"],
+        estimatedTime: 45,
         thumbnailCategory: "finance",
       },
       {
@@ -148,36 +181,36 @@ export class MemStorage implements IStorage {
         department: "Finance",
         industry: "Technology",
         difficulty: "Medium",
-        description: "Evaluate a high-growth SaaS company's readiness for an IPO and recommend optimal timing.",
-        context: "A SaaS company with $200M ARR and 60% YoY growth is considering an IPO. They're currently profitable with 15% EBITDA margins. The company has strong unit economics (LTV/CAC of 5:1) and 120% net revenue retention. However, they have limited public company experience on the management team and some accounting controls need strengthening.",
-        objectives: ["Assess IPO readiness across all dimensions", "Identify gaps and remediation timeline", "Recommend optimal IPO timing and structure"],
-        keyQuestions: ["Is the company ready for public markets scrutiny?", "What are the key readiness gaps?", "Should they pursue IPO now or wait 12-18 months?"],
-        estimatedTime: 45,
+        description: "Evaluate a high-growth SaaS company's readiness for IPO and recommend preparation roadmap.",
+        context: "A SaaS company with $200M ARR (100% YoY growth) is considering IPO in 18 months. They're profitable on an adjusted EBITDA basis but still burning cash. Current challenges: weak financial controls, limited investor relations experience, and questions about Rule of 40 sustainability. They need to decide timing and preparation priorities.",
+        objectives: ["Assess IPO readiness across all dimensions", "Identify critical gaps and remediation steps", "Recommend optimal timing and preparation roadmap"],
+        keyQuestions: ["Are they ready for public market scrutiny?", "What are the highest priority remediation items?", "Should they wait another year or accelerate?"],
+        estimatedTime: 40,
         thumbnailCategory: "finance",
       },
       {
         title: "Distressed Debt Restructuring",
         department: "Finance",
-        industry: "Energy",
+        industry: "Retail",
         difficulty: "Hard",
-        description: "Develop a restructuring plan for an overleveraged energy company facing covenant violations.",
-        context: "An oil & gas company has $3B debt and is facing covenant violations due to sustained low commodity prices. EBITDA has fallen from $600M to $300M. The company has valuable reserves but needs time for prices to recover. Creditors include senior secured ($1.5B), unsecured notes ($1B), and mezzanine debt ($500M).",
-        objectives: ["Assess enterprise value and recovery scenarios", "Design equitable restructuring plan", "Negotiate with multiple creditor classes"],
-        keyQuestions: ["What is the sustainable capital structure?", "How should losses be allocated among creditor classes?", "Should this be an in-court or out-of-court restructuring?"],
-        estimatedTime: 55,
+        description: "Design a financial restructuring plan for a distressed retailer facing covenant violations and liquidity crisis.",
+        context: "A regional retail chain is violating debt covenants with $500M in bonds and $200M revolver drawn. EBITDA has fallen 40% due to e-commerce competition. They have $50M cash and $150M of payments due in 6 months. Options: covenant amendment, debt-for-equity swap, Chapter 11, or asset sales. Stakeholders: bondholders, banks, landlords, and equity.",
+        objectives: ["Assess financial situation and runway", "Develop comprehensive restructuring alternatives", "Recommend stakeholder negotiation strategy"],
+        keyQuestions: ["Can they survive outside bankruptcy?", "What concessions are needed from creditors?", "How do we preserve value for stakeholders?"],
+        estimatedTime: 50,
         thumbnailCategory: "finance",
       },
-
-      // Marketing Cases
+      
+      // Marketing Cases (10)
       {
         title: "D2C Brand Launch Strategy",
         department: "Marketing",
         industry: "Consumer Goods",
         difficulty: "Medium",
-        description: "Launch a direct-to-consumer brand in a crowded market with limited budget.",
-        context: "A new sustainable skincare brand has $2M to launch D2C in the next 6 months. The market is saturated with established players spending $50M+ on marketing. The brand has strong product differentiation (ocean-friendly, dermatologist-tested) but no brand awareness. Target: acquire 10,000 customers in year one with LTV/CAC > 3:1.",
-        objectives: ["Develop go-to-market strategy", "Optimize marketing channel mix", "Build sustainable growth engine"],
-        keyQuestions: ["Which channels offer best ROI for customer acquisition?", "How should we differentiate in messaging?", "What is the optimal launch sequence?"],
+        description: "Launch a direct-to-consumer premium skincare brand in a saturated market with limited budget.",
+        context: "A new premium skincare startup has $2M marketing budget for year one. The market is dominated by established brands and influencer-backed competitors. Target: affluent millennials (25-40) willing to pay premium for clean ingredients. Distribution: D2C website and selective retail. Product line: 8 SKUs priced $40-$120. CAC needs to be under $50 to be profitable.",
+        objectives: ["Develop go-to-market strategy", "Define positioning and messaging", "Allocate marketing budget across channels"],
+        keyQuestions: ["How do we differentiate from established brands?", "What channels will drive awareness and conversion?", "How do we build brand credibility quickly?"],
         estimatedTime: 40,
         thumbnailCategory: "marketing",
       },
@@ -186,23 +219,23 @@ export class MemStorage implements IStorage {
         department: "Marketing",
         industry: "Automotive",
         difficulty: "Hard",
-        description: "Reposition a legacy automotive brand to appeal to younger demographics while retaining core customers.",
-        context: "A 75-year-old automotive brand is losing relevance with buyers under 40. Current customer base: average age 58, declining 5% annually. Competitors have successfully repositioned (e.g., Volvo with safety + sustainability). The brand has strong heritage in reliability but is perceived as boring. Budget: $50M for repositioning campaign.",
-        objectives: ["Define new brand positioning", "Design multichannel campaign", "Measure brand perception shift"],
-        keyQuestions: ["How do we honor heritage while signaling change?", "What messages resonate with younger buyers?", "How do we avoid alienating current customers?"],
-        estimatedTime: 50,
+        description: "Reposition a legacy automotive brand to appeal to younger, eco-conscious consumers.",
+        context: "A 50-year-old automotive brand is losing market share (down from 8% to 4% in 5 years). Current perception: reliable but outdated, appealing to 55+ consumers. They've invested heavily in electric vehicles but brand image hasn't evolved. New target: 30-45 year old professionals who value sustainability and technology. Competitors have modernized faster.",
+        objectives: ["Develop brand repositioning strategy", "Define new brand identity and messaging", "Create transition plan to avoid alienating current customers"],
+        keyQuestions: ["How do we modernize without losing existing customers?", "What brand elements should we preserve vs. transform?", "How long will repositioning take to impact perception?"],
+        estimatedTime: 45,
         thumbnailCategory: "marketing",
       },
       {
-        title: "Product Launch Optimization",
+        title: "Product Launch ROI Analysis",
         department: "Marketing",
         industry: "Technology",
         difficulty: "Easy",
-        description: "Optimize the launch strategy for a new SaaS product entering a competitive market.",
-        context: "A B2B SaaS company is launching a project management tool in a market dominated by Asana, Monday, and Jira. The product has unique AI-powered automation features and is priced 30% below competitors. The company has $500K marketing budget and needs 1,000 paying customers in 6 months to hit targets.",
-        objectives: ["Develop product launch plan", "Identify target customer segments", "Optimize budget allocation"],
-        keyQuestions: ["Which segment should we target first?", "How do we demonstrate AI value in messaging?", "What launch tactics will drive fastest adoption?"],
-        estimatedTime: 35,
+        description: "Evaluate marketing ROI for a new productivity software launch and optimize channel mix.",
+        context: "A B2B software company is launching a new collaboration tool. Year 1 marketing budget: $5M. Current plan: 40% paid search, 30% content marketing, 20% events, 10% PR. Average deal size: $10K, target: 500 customers year one. Sales cycle: 90 days. Early results show content marketing driving highest-quality leads but events have best close rate.",
+        objectives: ["Analyze marketing ROI by channel", "Optimize budget allocation", "Recommend adjustments to improve efficiency"],
+        keyQuestions: ["Which channels drive best ROI?", "Should we reallocate budget mid-year?", "How do we improve conversion in underperforming channels?"],
+        estimatedTime: 30,
         thumbnailCategory: "marketing",
       },
       {
@@ -210,11 +243,11 @@ export class MemStorage implements IStorage {
         department: "Marketing",
         industry: "Financial Services",
         difficulty: "Medium",
-        description: "Develop a data-driven customer segmentation and personalization strategy for a digital bank.",
-        context: "A digital bank with 500K customers wants to move from mass marketing to personalized campaigns. They have rich behavioral data but currently send the same messages to all customers. Analysis shows distinct segments: young professionals (30%), families (25%), retirees (20%), small business owners (15%), students (10%). Budget: $3M annually for personalized marketing.",
-        objectives: ["Define customer segments and personas", "Design personalization strategy", "Measure incremental revenue impact"],
-        keyQuestions: ["How should we prioritize segments?", "What personalization tactics drive highest ROI?", "How do we measure success?"],
-        estimatedTime: 40,
+        description: "Develop a customer segmentation model to improve targeting and personalization for a digital bank.",
+        context: "A digital bank has 2M customers but struggles with one-size-fits-all marketing. Customer data shows diverse behaviors: 40% savers (high balances, low transactions), 30% transactors (low balances, high transactions), 20% borrowers, 10% inactive. They want to implement personalized campaigns but need a segmentation framework that balances complexity with actionability.",
+        objectives: ["Develop customer segmentation framework", "Define segment-specific value propositions", "Create personalized marketing strategies by segment"],
+        keyQuestions: ["What segmentation variables matter most?", "How do we prioritize high-value segments?", "What personalization capabilities do we need?"],
+        estimatedTime: 35,
         thumbnailCategory: "marketing",
       },
       {
@@ -222,22 +255,22 @@ export class MemStorage implements IStorage {
         department: "Marketing",
         industry: "Retail",
         difficulty: "Hard",
-        description: "Build a marketing mix model to optimize $100M annual marketing budget across channels.",
-        context: "A retailer spends $100M annually across channels: TV (40%), Digital (35%), Print (15%), Radio (10%). Revenue has plateaued despite increased spending. They need to understand true incrementality of each channel and optimize allocation. Challenge: attribution is difficult with multiple touchpoints and online/offline mix.",
-        objectives: ["Quantify channel effectiveness and incrementality", "Optimize budget allocation", "Improve marketing ROI"],
-        keyQuestions: ["Which channels are over/under-invested?", "What is the marginal ROI of each channel?", "How should budget be reallocated for 20% ROI improvement?"],
+        description: "Build a marketing mix model to optimize a retailer's $50M omnichannel marketing spend.",
+        context: "A national retailer spends $50M annually on marketing across TV, digital, print, radio, and in-store. Sales are $2B annually with complex attribution: customers research online, see ads, then buy in-store. Recent analysis shows diminishing returns on TV but CEO values brand building. They need to optimize spend while maintaining brand presence.",
+        objectives: ["Build marketing mix model to quantify channel impact", "Identify optimization opportunities", "Balance short-term sales and long-term brand building"],
+        keyQuestions: ["What is the true ROI of each channel?", "How much brand advertising is optimal?", "What spend allocation maximizes revenue?"],
         estimatedTime: 50,
         thumbnailCategory: "marketing",
       },
       {
-        title: "Influencer Marketing Program Design",
+        title: "Influencer Marketing Strategy",
         department: "Marketing",
         industry: "Fashion",
         difficulty: "Easy",
-        description: "Create an influencer marketing strategy for a fashion brand targeting Gen Z consumers.",
-        context: "A fashion brand wants to build an influencer program to reach Gen Z (50% of target market). Budget: $1M annually. Options: macro-influencers (100K+ followers, $50K/post), micro-influencers (10-50K followers, $2K/post), or nano-influencers (<10K, $200-500/post). Goal: drive 25% of revenue from Gen Z within 18 months.",
-        objectives: ["Design influencer partnership strategy", "Determine optimal influencer mix", "Establish measurement framework"],
-        keyQuestions: ["Should we focus on reach or engagement?", "How many influencers of each tier?", "How do we ensure authentic brand alignment?"],
+        description: "Design an influencer marketing strategy for a sustainable fashion brand targeting Gen Z.",
+        context: "A sustainable fashion startup has $500K for influencer marketing. Target: Gen Z (18-24) who value authenticity and sustainability. Options: macro-influencers (500K+ followers, $50K+ per post), micro-influencers (10K-100K, $1-5K), or nano-influencers (1K-10K, $100-500). Early tests show micro-influencers drive highest engagement but macro reach more people.",
+        objectives: ["Develop influencer strategy and selection criteria", "Allocate budget across influencer tiers", "Define success metrics and measurement approach"],
+        keyQuestions: ["What influencer mix optimizes reach and authenticity?", "How do we ensure brand alignment?", "What metrics indicate influencer campaign success?"],
         estimatedTime: 30,
         thumbnailCategory: "marketing",
       },
@@ -246,60 +279,60 @@ export class MemStorage implements IStorage {
         department: "Marketing",
         industry: "SaaS",
         difficulty: "Medium",
-        description: "Redesign pricing and packaging for a SaaS product to maximize revenue and customer lifetime value.",
-        context: "A SaaS company has a simple 3-tier pricing model ($49, $99, $199/month) but 80% of customers choose the middle tier, suggesting money is being left on the table. Competitor analysis shows more sophisticated value-based pricing. The company wants to increase ARPU by 30% without hurting conversion rates.",
-        objectives: ["Analyze current pricing effectiveness", "Design new pricing structure", "Plan migration strategy for existing customers"],
-        keyQuestions: ["Should we move to usage-based or value-based pricing?", "How many tiers is optimal?", "How do we migrate existing customers?"],
+        description: "Redesign pricing strategy for a B2B SaaS platform facing competitive pressure and customer churn.",
+        context: "A project management SaaS has three tiers: Basic ($10/user), Pro ($25/user), Enterprise (custom). Churn is 8% monthly with customers citing price vs. value concerns. Competitors offer similar features at lower prices. Data shows 80% of customers use <50% of features. They're considering usage-based pricing, adding a free tier, or bundling features differently.",
+        objectives: ["Analyze current pricing effectiveness", "Design new pricing model", "Assess impact on revenue and churn"],
+        keyQuestions: ["What pricing model aligns price with value?", "Will a free tier cannibalize or expand the market?", "How do we transition existing customers?"],
         estimatedTime: 40,
         thumbnailCategory: "marketing",
       },
       {
-        title: "Content Marketing Strategy",
+        title: "Content Marketing Transformation",
         department: "Marketing",
-        industry: "B2B Technology",
-        difficulty: "Easy",
-        description: "Build a content marketing engine to drive inbound leads for an enterprise software company.",
-        context: "An enterprise software company relies heavily on outbound sales but wants to build an inbound engine. Current state: blog with 5K monthly visitors, no content strategy. Goal: generate 500 qualified leads/month through content within 12 months. Budget: $500K for content production and distribution.",
-        objectives: ["Develop content strategy and editorial calendar", "Identify high-intent topics and formats", "Build lead conversion funnel"],
-        keyQuestions: ["What content types resonate with our ICP?", "How do we balance SEO vs. thought leadership?", "What metrics should we track?"],
+        industry: "B2B Services",
+        difficulty: "Medium",
+        description: "Transform a traditional B2B company's content strategy to drive inbound lead generation.",
+        context: "A B2B consulting firm relies on referrals and cold outreach for leads. They want to build an inbound engine through content. Current state: sporadic blog posts, no SEO strategy, minimal social presence. Budget: $500K annually for content team and tools. Industry research shows content marketing takes 6-12 months to show results.",
+        objectives: ["Develop comprehensive content strategy", "Define content mix and distribution channels", "Build measurement framework and timeline expectations"],
+        keyQuestions: ["What content types will resonate with our audience?", "How do we build authority in a crowded space?", "What metrics indicate we're on track?"],
         estimatedTime: 35,
         thumbnailCategory: "marketing",
       },
       {
-        title: "Loyalty Program Development",
+        title: "Loyalty Program Design",
         department: "Marketing",
         industry: "Hospitality",
-        difficulty: "Medium",
-        description: "Design a next-generation loyalty program for a hotel chain to increase repeat bookings and customer lifetime value.",
-        context: "A mid-sized hotel chain (50 properties) wants to overhaul its loyalty program. Current program has 100K members but only 25% are active. Competitors offer tiered benefits, mobile apps, and partnerships. The chain has identified that repeat customers have 3x higher lifetime value. Budget: $5M for program development and first-year rewards.",
-        objectives: ["Design compelling loyalty program structure", "Determine rewards and tier benefits", "Build financial model for program"],
-        keyQuestions: ["What benefits drive repeat bookings?", "How do we balance reward costs with incremental revenue?", "Should we pursue coalition partnerships?"],
-        estimatedTime: 45,
+        difficulty: "Easy",
+        description: "Design a customer loyalty program for a boutique hotel chain to increase repeat bookings.",
+        context: "A 15-property boutique hotel chain wants to launch a loyalty program. Current repeat rate: 20%, target: 35%. Guests are affluent travelers who value experiences over points. Program budget: $2M annually. Options: points-based, tiered benefits, experiential rewards, or partnerships. Competitors offer standard point systems but guests want unique experiences.",
+        objectives: ["Design loyalty program structure", "Define rewards and benefits", "Project impact on repeat bookings and ROI"],
+        keyQuestions: ["What rewards will drive behavior change?", "How do we differentiate from hotel chain programs?", "What's the optimal balance of rewards cost vs. revenue impact?"],
+        estimatedTime: 30,
         thumbnailCategory: "marketing",
       },
       {
-        title: "Crisis Communication Plan",
+        title: "Crisis Communication Response",
         department: "Marketing",
         industry: "Food & Beverage",
         difficulty: "Hard",
-        description: "Manage a product recall crisis and rebuild brand trust for a food company.",
-        context: "A food company faces a recall of its flagship product due to contamination affecting 2% of units. Social media backlash is growing, stock is down 30%, and retailers are pulling products. The company has strong safety record historically but this is their first major incident. They need to manage the crisis, protect brand equity, and plan the comeback.",
-        objectives: ["Develop crisis communication strategy", "Plan brand recovery campaign", "Minimize long-term brand damage"],
-        keyQuestions: ["How do we balance transparency with damage control?", "When should we relaunch the product?", "How do we rebuild consumer trust?"],
-        estimatedTime: 45,
+        description: "Manage a product recall crisis and restore brand trust for a food company.",
+        context: "A food company faces a recall of its top-selling product (30% of revenue) due to contamination concerns. Social media backlash is severe. News coverage is negative. Retailers are removing products. The crisis hit 48 hours ago. They've issued a recall but brand perception has plummeted. They need to rebuild trust while dealing with operational and legal challenges.",
+        objectives: ["Develop crisis communication strategy", "Create rebuild trust roadmap", "Balance stakeholder interests (customers, retailers, regulators)"],
+        keyQuestions: ["How do we take responsibility while managing liability?", "What immediate actions rebuild credibility?", "How long until we can relaunch the product?"],
+        estimatedTime: 40,
         thumbnailCategory: "marketing",
       },
-
-      // Operations Cases
+      
+      // Operations Cases (10)
       {
-        title: "Supply Chain Resilience Redesign",
+        title: "Supply Chain Resilience Strategy",
         department: "Operations",
         industry: "Electronics",
         difficulty: "Hard",
-        description: "Redesign a global supply chain to improve resilience while managing cost increases.",
-        context: "An electronics manufacturer faced $200M in losses from supply chain disruptions last year. Current state: 70% of components from single region, minimal inventory buffers, complex multi-tier supply base. They need to build resilience but can only accept 5-8% cost increase. Options include nearshoring, dual sourcing, and safety stock.",
-        objectives: ["Assess supply chain vulnerabilities", "Design resilient supply chain network", "Balance cost vs. resilience trade-offs"],
-        keyQuestions: ["Which components need dual sourcing vs. safety stock?", "What is optimal inventory positioning strategy?", "How should we phase the transformation?"],
+        description: "Redesign a global supply chain to improve resilience after repeated disruptions.",
+        context: "An electronics manufacturer has faced three major supply chain disruptions in two years: chip shortage, shipping delays, and factory shutdowns. Single-source suppliers for critical components. 90% production in Asia with 6-week lead times. Customers demand shorter delivery times. They're considering nearshoring, dual sourcing, or building inventory, each with different cost implications.",
+        objectives: ["Assess supply chain vulnerabilities", "Design resilient supply chain strategy", "Balance cost and risk mitigation"],
+        keyQuestions: ["What level of redundancy is optimal?", "Should we nearshore or diversify Asian suppliers?", "How much safety stock is cost-effective?"],
         estimatedTime: 50,
         thumbnailCategory: "operations",
       },
@@ -308,59 +341,59 @@ export class MemStorage implements IStorage {
         department: "Operations",
         industry: "Automotive",
         difficulty: "Medium",
-        description: "Optimize a global manufacturing network to reduce costs while improving service levels.",
-        context: "An auto parts supplier operates 15 plants globally with significant underutilization (60% avg). They're losing money on 5 plants but face political pressure and union contracts. Transportation costs are 12% of revenue. Analysis shows potential $100M savings from network optimization, but execution is complex.",
-        objectives: ["Optimize plant footprint and capacity", "Minimize disruption during transition", "Deliver cost savings while improving service"],
-        keyQuestions: ["Which plants should be closed or consolidated?", "How do we manage workforce implications?", "What is the optimal transition timeline?"],
+        description: "Optimize a global manufacturing network to reduce costs while maintaining service levels.",
+        context: "An auto parts manufacturer has 12 plants across 3 continents with 60% average utilization. Annual production costs: $500M. Options: consolidate plants, shift production to lower-cost regions, or automate to reduce labor costs. Each plant serves specific regional customers. Closing plants risks service disruption and has political implications.",
+        objectives: ["Analyze manufacturing footprint efficiency", "Develop optimization scenarios", "Recommend footprint strategy balancing cost and risk"],
+        keyQuestions: ["Which plants should we consolidate or close?", "What's the ROI of relocation vs. automation?", "How do we manage workforce and political risks?"],
         estimatedTime: 45,
         thumbnailCategory: "operations",
       },
       {
-        title: "Warehouse Automation Decision",
+        title: "Warehouse Automation Investment",
         department: "Operations",
         industry: "E-commerce",
-        difficulty: "Medium",
-        description: "Evaluate automation investment for a high-growth e-commerce fulfillment network.",
-        context: "An e-commerce company's fulfillment costs are rising 15% annually due to labor shortages and wage inflation. They're considering $50M investment in automation (robots, AI picking systems) that promises 40% cost reduction but requires 3-year implementation. Current throughput: 100K orders/day growing to 300K in 3 years.",
-        objectives: ["Assess automation business case", "Evaluate implementation risks", "Design phased rollout plan"],
-        keyQuestions: ["What is the ROI and payback period?", "Should we automate all facilities or pilot first?", "How do we manage the transition without disrupting operations?"],
-        estimatedTime: 40,
+        difficulty: "Easy",
+        description: "Evaluate ROI of warehouse automation for a growing e-commerce fulfillment operation.",
+        context: "An e-commerce company operates 5 warehouses processing 50K orders daily. Labor costs are rising (15% annually) and peak season hiring is challenging. They're considering $25M investment in automation (robots, conveyors, AI sorting) that would reduce labor by 40% and increase throughput 50%. Payback period: 4 years. Risk: technology obsolescence and implementation disruption.",
+        objectives: ["Evaluate automation ROI", "Assess implementation risks", "Recommend investment decision and phasing"],
+        keyQuestions: ["Does ROI justify investment risk?", "Should we automate all facilities or pilot first?", "What's the impact on workforce and service during transition?"],
+        estimatedTime: 35,
         thumbnailCategory: "operations",
       },
       {
-        title: "Quality Management System Overhaul",
+        title: "Quality Management Crisis",
         department: "Operations",
-        industry: "Pharmaceuticals",
+        industry: "Pharmaceutical",
         difficulty: "Hard",
-        description: "Transform quality management to reduce defects and ensure regulatory compliance.",
-        context: "A pharma manufacturer has rising defect rates (from 2% to 5%) and received FDA warning letters. Root cause analysis shows outdated quality systems, insufficient training, and poor data visibility. They must reduce defects to <1% within 18 months while maintaining production. Investment budget: $30M for systems and training.",
-        objectives: ["Diagnose quality system gaps", "Design comprehensive improvement program", "Ensure regulatory compliance"],
-        keyQuestions: ["What are the root causes of quality issues?", "How do we implement changes without disrupting production?", "What technology investments are needed?"],
-        estimatedTime: 50,
+        description: "Resolve a quality crisis causing production delays and regulatory scrutiny.",
+        context: "A pharmaceutical manufacturer has increasing quality issues: defect rate rose from 2% to 8% over 6 months, causing production delays and regulatory warning letters. Root causes unclear: aging equipment, process drift, or training gaps. FDA audit in 60 days. They must fix quality issues while maintaining production to avoid drug shortages.",
+        objectives: ["Identify root causes of quality issues", "Develop comprehensive remediation plan", "Prepare for regulatory audit"],
+        keyQuestions: ["What's causing the quality decline?", "How do we fix issues without stopping production?", "What must be done before the FDA audit?"],
+        estimatedTime: 45,
         thumbnailCategory: "operations",
       },
       {
         title: "Lean Manufacturing Implementation",
         department: "Operations",
         industry: "Industrial",
-        difficulty: "Easy",
-        description: "Implement lean manufacturing principles to reduce waste and improve productivity by 25%.",
-        context: "An industrial manufacturer has identified significant waste: excess inventory ($20M), long changeover times (4 hours), and low OEE (65%). Management wants to implement lean manufacturing to improve productivity 25% and reduce working capital $15M. The plant has 500 employees with limited lean experience.",
-        objectives: ["Identify and prioritize waste reduction opportunities", "Design lean transformation roadmap", "Build capability and culture"],
-        keyQuestions: ["Where should we start for quick wins?", "How do we engage the workforce in the transformation?", "What is realistic timeline for 25% improvement?"],
-        estimatedTime: 35,
+        difficulty: "Medium",
+        description: "Implement lean manufacturing principles to reduce waste and improve efficiency.",
+        context: "A machinery manufacturer has high production costs and long cycle times. Current state: high WIP inventory, frequent changeovers, quality issues, and equipment downtime. Management wants to implement lean manufacturing to reduce costs 20% and improve on-time delivery from 75% to 95%. Workforce is skeptical of change. Union concerns about headcount reduction.",
+        objectives: ["Design lean transformation roadmap", "Identify waste reduction opportunities", "Develop change management approach"],
+        keyQuestions: ["Where are the biggest waste reduction opportunities?", "How do we engage workforce in lean transformation?", "What results can we achieve in first year?"],
+        estimatedTime: 40,
         thumbnailCategory: "operations",
       },
       {
-        title: "Capacity Planning Crisis",
+        title: "Capacity Planning Strategy",
         department: "Operations",
-        industry: "Chemicals",
-        difficulty: "Medium",
-        description: "Resolve a capacity crunch threatening customer commitments and revenue growth.",
-        context: "A chemical manufacturer is at 95% capacity utilization with demand growing 20% annually. Lead time for new capacity is 3 years and costs $200M. They're turning away $50M in orders this year. Short-term options: overtime, debottlenecking, outsourcing. Must decide on both immediate relief and long-term capacity strategy.",
-        objectives: ["Quantify capacity gaps and constraints", "Develop short and long-term capacity plan", "Optimize capital deployment"],
-        keyQuestions: ["What quick wins can add capacity in 6-12 months?", "Should we build or partner for long-term capacity?", "How do we prioritize customer commitments?"],
-        estimatedTime: 40,
+        industry: "Chemical",
+        difficulty: "Easy",
+        description: "Develop a capacity planning strategy for a chemical plant facing demand growth.",
+        context: "A specialty chemical plant operates at 85% capacity with demand growing 10% annually. Options: expand current plant ($50M, 18 months), build new plant ($120M, 36 months), or outsource overflow production (higher variable cost). Current plant is at optimal location but expansion space is limited. Demand forecast has ±20% uncertainty.",
+        objectives: ["Forecast capacity needs", "Evaluate expansion options", "Recommend capacity strategy"],
+        keyQuestions: ["What capacity do we need in 3-5 years?", "Is expansion or new plant better long-term?", "How do we manage demand uncertainty?"],
+        estimatedTime: 30,
         thumbnailCategory: "operations",
       },
       {
@@ -368,35 +401,35 @@ export class MemStorage implements IStorage {
         department: "Operations",
         industry: "Healthcare",
         difficulty: "Medium",
-        description: "Transform procurement function to achieve $100M in savings while improving supplier quality.",
-        context: "A healthcare system spends $2B annually across fragmented procurement. They have 500+ suppliers for similar items, limited leverage, and inconsistent quality. Analysis shows $100M (5%) savings opportunity through consolidation, strategic sourcing, and contract optimization. Challenge: decentralized decision-making across 20 hospitals.",
-        objectives: ["Design procurement transformation program", "Identify and capture savings opportunities", "Improve supplier quality and compliance"],
-        keyQuestions: ["How do we consolidate spending while respecting clinical preferences?", "Which categories offer highest savings potential?", "How do we govern procurement across the system?"],
-        estimatedTime: 45,
+        description: "Transform procurement operations to reduce costs and improve supplier performance.",
+        context: "A hospital system spends $800M annually on supplies with fragmented procurement across 15 hospitals. Limited spend visibility, inconsistent supplier terms, and no category management. Opportunity: 15-20% cost reduction through standardization, volume discounts, and better contracts. Challenge: physician preference items, clinical stakeholder buy-in, and system implementation.",
+        objectives: ["Design procurement transformation program", "Quantify savings opportunities", "Develop stakeholder engagement strategy"],
+        keyQuestions: ["Where are the biggest savings opportunities?", "How do we balance cost reduction and clinical needs?", "What procurement capabilities must we build?"],
+        estimatedTime: 40,
         thumbnailCategory: "operations",
       },
       {
         title: "Production Scheduling Optimization",
         department: "Operations",
-        industry: "Food Manufacturing",
+        industry: "Food & Beverage",
         difficulty: "Easy",
-        description: "Optimize production scheduling to reduce changeover time and improve on-time delivery.",
-        context: "A food manufacturer produces 50 SKUs on shared lines. Current scheduling approach causes excessive changeovers (30% of production time), missed delivery dates (15% late), and high inventory ($25M). Advanced scheduling software promises 40% reduction in changeover time and 20% inventory reduction for $2M investment.",
-        objectives: ["Analyze current scheduling inefficiencies", "Design optimal scheduling approach", "Quantify improvement opportunities"],
-        keyQuestions: ["What scheduling rules optimize changeovers vs. service?", "Should we invest in advanced planning software?", "How do we balance production efficiency with customer service?"],
+        description: "Optimize production scheduling to reduce changeovers and improve asset utilization.",
+        context: "A beverage manufacturer produces 200 SKUs on 8 production lines. Frequent changeovers (30 per week) reduce utilization to 65%. Each changeover costs $5K in downtime and waste. Current scheduling is reactive based on orders. Demand is somewhat predictable but retailers want shorter lead times. Options: longer production runs, advanced scheduling software, or line specialization.",
+        objectives: ["Analyze current scheduling inefficiencies", "Design optimized scheduling approach", "Quantify efficiency improvements"],
+        keyQuestions: ["What scheduling approach minimizes changeovers?", "How do we balance efficiency and customer service?", "What's the ROI of scheduling software?"],
         estimatedTime: 30,
         thumbnailCategory: "operations",
       },
       {
-        title: "Sustainability in Operations",
+        title: "Sustainability Operations Initiative",
         department: "Operations",
-        industry: "Apparel",
+        industry: "Manufacturing",
         difficulty: "Medium",
-        description: "Transform operations to achieve carbon neutrality while maintaining profitability.",
-        context: "An apparel company committed to carbon neutrality by 2030. Current carbon footprint: 500K tons CO2 annually (60% supply chain, 25% manufacturing, 15% transportation). They need to reduce emissions 90% and offset remainder. Sustainable materials cost 15-20% more, renewable energy requires $50M investment. Consumers willing to pay 5-10% premium.",
-        objectives: ["Develop carbon reduction roadmap", "Assess cost implications and funding", "Maintain business profitability"],
-        keyQuestions: ["What initiatives offer biggest emissions reduction?", "How do we finance the transition?", "Can we maintain margins while going sustainable?"],
-        estimatedTime: 45,
+        description: "Develop a sustainability roadmap to reduce environmental impact while maintaining profitability.",
+        context: "A manufacturer faces increasing pressure to reduce carbon footprint. Current operations: high energy consumption, significant waste, and complex packaging. Stakeholder demands: customers want sustainable products, investors expect ESG progress, regulators are tightening standards. Budget: $10M over 3 years. Options: renewable energy, waste reduction, sustainable materials, or process optimization.",
+        objectives: ["Assess environmental impact", "Develop sustainability roadmap", "Balance environmental and financial objectives"],
+        keyQuestions: ["What initiatives deliver biggest environmental impact?", "Can sustainability improvements pay for themselves?", "How do we measure and report progress?"],
+        estimatedTime: 35,
         thumbnailCategory: "operations",
       },
       {
@@ -404,25 +437,25 @@ export class MemStorage implements IStorage {
         department: "Operations",
         industry: "Logistics",
         difficulty: "Hard",
-        description: "Redesign last-mile delivery network to reduce costs 30% while improving customer experience.",
-        context: "A logistics company's last-mile costs are 50% above industry benchmark. Current model: company-owned fleet in major cities, contractors in secondary markets. Analyzing route optimization, delivery density, vehicle mix, and alternative models (gig economy, micro-fulfillment centers, lockers). Must reduce costs 30% while maintaining/improving delivery speeds.",
-        objectives: ["Diagnose cost drivers and inefficiencies", "Design optimized delivery network", "Evaluate alternative delivery models"],
-        keyQuestions: ["What's the right mix of owned fleet vs. contractors?", "Should we invest in micro-fulfillment centers?", "How do we improve delivery density?"],
-        estimatedTime: 50,
+        description: "Optimize last-mile delivery operations to reduce costs and improve customer experience.",
+        context: "A regional logistics company faces rising last-mile costs (40% of total delivery cost) and customer expectations for same-day delivery. Current: traditional routing, diesel vehicles, 75% on-time delivery. Considerations: route optimization AI, electric vehicles, gig economy drivers, or micro-fulfillment centers. Each option has different cost/benefit profile and implementation complexity.",
+        objectives: ["Analyze last-mile cost drivers", "Evaluate optimization strategies", "Recommend transformation roadmap"],
+        keyQuestions: ["What combination of solutions optimizes cost and service?", "Should we own assets or use gig economy?", "What's the path to profitable same-day delivery?"],
+        estimatedTime: 45,
         thumbnailCategory: "operations",
       },
-
-      // Strategy Cases
+      
+      // Strategy Cases (10)
       {
         title: "Digital Transformation Strategy",
         department: "Strategy",
         industry: "Insurance",
         difficulty: "Hard",
-        description: "Develop a comprehensive digital transformation strategy for a traditional insurance company.",
-        context: "A 100-year-old insurer is losing market share to digital natives. Current state: 80% of sales through agents, paper-based processes, legacy systems. Digital competitors acquire customers at 1/3 the cost and have 20-point higher NPS. The company has $500M to invest in transformation over 3 years. Must decide between incremental digitization vs. building digital-native business.",
-        objectives: ["Define digital transformation vision and strategy", "Prioritize transformation initiatives", "Build business case and roadmap"],
-        keyQuestions: ["Should we transform the core or build separate digital business?", "What capabilities must we build vs. buy vs. partner?", "How do we manage cannibalization of agent channel?"],
-        estimatedTime: 55,
+        description: "Lead digital transformation of a traditional insurance company facing disruption from insurtech startups.",
+        context: "A 100-year-old insurance company is losing market share to digital-native competitors. Legacy systems, manual processes, and traditional agent distribution are cost disadvantages. Customer expectations have shifted to digital-first experiences. They have $200M for digital transformation over 3 years. Must balance transformation with maintaining core business and managing cultural change.",
+        objectives: ["Develop digital transformation strategy", "Prioritize transformation initiatives", "Define implementation roadmap"],
+        keyQuestions: ["What digital capabilities are must-haves vs. nice-to-haves?", "How do we transform while running the business?", "What operating model supports digital future?"],
+        estimatedTime: 50,
         thumbnailCategory: "strategy",
       },
       {
@@ -430,47 +463,47 @@ export class MemStorage implements IStorage {
         department: "Strategy",
         industry: "Consumer Goods",
         difficulty: "Medium",
-        description: "Develop market entry strategy for a consumer brand expanding into Southeast Asia.",
-        context: "A US consumer brand with strong North American presence wants to enter Southeast Asia. Market size: $5B growing 12% annually. Competition: 3 global players with 60% share, local brands fragmented. Entry options: organic build, acquisition ($200M target available), or partnership with regional distributor. Target: $100M revenue in 5 years.",
-        objectives: ["Assess market attractiveness and entry barriers", "Evaluate entry mode options", "Develop go-to-market strategy"],
-        keyQuestions: ["Which countries should we prioritize?", "Should we buy, build, or partner?", "How do we adapt our product and positioning for local markets?"],
-        estimatedTime: 45,
+        description: "Develop market entry strategy for a Western brand entering emerging markets.",
+        context: "A premium consumer goods brand wants to enter Southeast Asian markets. Strong brand in developed markets but unknown in target region. Market characteristics: growing middle class, different preferences, local competitors, complex distribution. Entry options: direct investment, joint venture, licensing, or acquisition. Need to balance speed, control, and risk.",
+        objectives: ["Assess market opportunity", "Evaluate entry mode options", "Develop go-to-market strategy"],
+        keyQuestions: ["Which markets should we prioritize?", "What's the optimal entry strategy?", "How do we adapt our product/brand for local market?"],
+        estimatedTime: 40,
         thumbnailCategory: "strategy",
       },
       {
         title: "Portfolio Strategy Review",
         department: "Strategy",
         industry: "Conglomerate",
-        difficulty: "Hard",
-        description: "Conduct strategic review of a conglomerate's portfolio to unlock shareholder value.",
-        context: "A conglomerate has 8 business units across industries with widely varying performance. Combined entity trades at 30% discount to sum-of-parts. Activist investor is pushing for break-up. Portfolio includes: high-growth tech (25% margins), mature industrial (12% margins), struggling retail (5% margins). Board considering: divestitures, spin-offs, or operating improvements.",
-        objectives: ["Assess portfolio strategic fit and performance", "Identify value creation opportunities", "Recommend portfolio actions"],
-        keyQuestions: ["Which businesses should be kept, sold, or spun off?", "How do we maximize value in each scenario?", "What is the optimal portfolio configuration?"],
-        estimatedTime: 55,
+        difficulty: "Medium",
+        description: "Conduct portfolio review to identify businesses to grow, hold, or divest.",
+        context: "A diversified conglomerate has 8 business units across different industries. Performance varies widely: 3 are market leaders with strong growth, 3 are stable cash cows, 2 are underperforming. Activist investor is pushing for portfolio simplification. Board wants to focus on core strengths and divest non-core assets. Need framework to evaluate each business and develop portfolio strategy.",
+        objectives: ["Assess portfolio strategic fit", "Identify businesses to divest or invest in", "Develop portfolio transformation plan"],
+        keyQuestions: ["What defines our core vs. non-core businesses?", "Which businesses should we divest?", "How do we communicate strategy to stakeholders?"],
+        estimatedTime: 45,
         thumbnailCategory: "strategy",
       },
       {
         title: "Competitive Response Strategy",
         department: "Strategy",
-        industry: "Telecommunications",
-        difficulty: "Medium",
-        description: "Develop strategic response to a disruptive competitor threatening market position.",
-        context: "A telecom incumbent is losing customers to a new entrant offering unlimited data at 40% lower prices. The disruptor has taken 8% market share in 18 months and is well-funded. Incumbent has superior network but higher cost structure. Options: price match (would reduce EBITDA 20%), differentiate on quality/service, or focus on high-value segments.",
-        objectives: ["Assess competitive threat and implications", "Evaluate response options", "Develop counter-strategy"],
-        keyQuestions: ["Should we compete on price or differentiate?", "How do we protect our most valuable customers?", "What structural changes are needed in our cost base?"],
-        estimatedTime: 40,
+        industry: "Telecom",
+        difficulty: "Easy",
+        description: "Develop strategy to respond to aggressive competitive pricing and market share loss.",
+        context: "A telecom incumbent is losing market share (down from 35% to 28% in 18 months) to a low-cost competitor offering unlimited plans at 40% lower prices. Options: match pricing (would reduce profit 30%), differentiate on service/quality, bundle services, or focus on high-value segments. Shareholders expect profit growth but market share defense is critical.",
+        objectives: ["Analyze competitive dynamics", "Evaluate response options", "Recommend competitive strategy"],
+        keyQuestions: ["Should we compete on price or differentiate?", "Can we defend share without sacrificing profit?", "What's our sustainable competitive advantage?"],
+        estimatedTime: 35,
         thumbnailCategory: "strategy",
       },
       {
         title: "Innovation Strategy Development",
         department: "Strategy",
-        industry: "Technology",
-        difficulty: "Medium",
-        description: "Design an innovation strategy to maintain competitive advantage in a fast-evolving market.",
-        context: "A tech company has thrived on incremental innovation but faces disruption from AI and new business models. R&D is 12% of revenue but mostly sustaining innovation. They need to balance core business optimization with breakthrough innovation. Considering: corporate ventures, partnerships, acquisitions, or internal labs. Budget: $200M annually.",
-        objectives: ["Define innovation strategy and portfolio approach", "Establish governance and funding model", "Build innovation capabilities"],
-        keyQuestions: ["What mix of sustaining vs. disruptive innovation?", "How should we organize and fund innovation?", "Build, buy, or partner for new capabilities?"],
-        estimatedTime: 45,
+        industry: "Healthcare",
+        difficulty: "Hard",
+        description: "Develop innovation strategy to drive growth in a maturing market.",
+        context: "A medical device company faces slowing growth in core markets (3% annually vs. 12% historically). Pipeline is incremental improvements, not breakthrough innovations. Emerging technologies (AI, robotics, digital health) are disrupting the industry. They need an innovation strategy that balances core business optimization with exploring new growth platforms. R&D budget: $100M annually.",
+        objectives: ["Assess innovation landscape", "Define innovation portfolio strategy", "Create innovation operating model"],
+        keyQuestions: ["Where should we focus innovation efforts?", "How do we balance core and breakthrough innovation?", "What capabilities must we build or acquire?"],
+        estimatedTime: 50,
         thumbnailCategory: "strategy",
       },
       {
@@ -478,23 +511,23 @@ export class MemStorage implements IStorage {
         department: "Strategy",
         industry: "Retail",
         difficulty: "Hard",
-        description: "Develop turnaround strategy for a struggling retailer facing bankruptcy.",
-        context: "A department store chain is losing $200M annually with declining sales (-15% YoY). They have 18 months of liquidity left. Root causes: outdated store formats, weak e-commerce, declining malls, poor inventory management. The board hired a new CEO who must develop a credible turnaround plan to secure stakeholder support and avoid bankruptcy.",
-        objectives: ["Diagnose root causes of decline", "Develop comprehensive turnaround plan", "Secure stakeholder support"],
-        keyQuestions: ["Is the business model salvageable or should we pivot?", "Which initiatives provide fastest path to profitability?", "How do we fund the transformation?"],
-        estimatedTime: 55,
+        description: "Develop turnaround strategy for a struggling retailer facing declining sales and profitability.",
+        context: "A department store chain has declining same-store sales (-5% annually for 3 years), negative operating cash flow, and market cap down 70%. Issues: outdated stores, weak e-commerce, uncompetitive pricing, and poor merchandise selection. New CEO has 18 months to show progress or face bankruptcy. Need quick wins and long-term transformation.",
+        objectives: ["Diagnose root causes of decline", "Develop turnaround plan with quick wins", "Create long-term transformation strategy"],
+        keyQuestions: ["What actions stabilize the business immediately?", "Is the business model viable long-term?", "What assets should we monetize to fund transformation?"],
+        estimatedTime: 50,
         thumbnailCategory: "strategy",
       },
       {
-        title: "Platform Business Model Design",
+        title: "Platform Business Model Strategy",
         department: "Strategy",
-        industry: "Healthcare",
-        difficulty: "Hard",
-        description: "Transform a linear healthcare business into a platform connecting patients, providers, and payers.",
-        context: "A healthcare services company wants to evolve from linear service provider to platform business. Current: $2B revenue from owned facilities. Vision: platform connecting 10K providers with millions of patients, taking commission on transactions. Challenges: network effects, regulatory complexity, competitive moats. Requires $100M investment over 3 years.",
-        objectives: ["Design platform business model", "Develop multi-sided market strategy", "Build competitive moats"],
-        keyQuestions: ["How do we solve the chicken-and-egg problem?", "What is our monetization strategy?", "How do we prevent disintermediation?"],
-        estimatedTime: 50,
+        industry: "Technology",
+        difficulty: "Medium",
+        description: "Transform a traditional product company into a platform business model.",
+        context: "A software company sells enterprise products ($500M revenue) but wants to become a platform connecting third-party developers and customers. Vision: create app marketplace, open APIs, and developer ecosystem. Challenges: current revenue at risk, need to build two-sided network, and platform economics are different. Success would unlock exponential growth but failure could harm core business.",
+        objectives: ["Design platform business model", "Develop transition strategy", "Define success metrics and milestones"],
+        keyQuestions: ["How do we monetize the platform?", "What incentives attract developers and customers?", "How do we transition without disrupting revenue?"],
+        estimatedTime: 40,
         thumbnailCategory: "strategy",
       },
       {
@@ -502,81 +535,115 @@ export class MemStorage implements IStorage {
         department: "Strategy",
         industry: "Banking",
         difficulty: "Medium",
-        description: "Develop post-merger integration strategy to capture synergies while retaining customers.",
-        context: "Two regional banks are merging in a $15B deal. Combined entity will be #3 in the market. Projected synergies: $500M (60% cost, 40% revenue). Integration challenges: different cultures, overlapping branches, incompatible systems, customer retention risk (15% historically in similar deals). They have 18 months to integrate and capture synergies.",
-        objectives: ["Design integration strategy and priorities", "Maximize synergy capture", "Minimize customer and talent attrition"],
-        keyQuestions: ["What should integration priorities and sequencing be?", "How do we retain customers and key talent?", "What quick wins can build momentum?"],
+        description: "Lead post-merger integration of two banks to capture synergies while retaining customers.",
+        context: "Two regional banks are merging to create the 4th largest bank in their market. Deal rationale: $150M annual cost synergies and enhanced competitive position. Integration challenges: overlapping branches, duplicate systems, different cultures, and customer retention risk. Timeline: achieve synergies within 18 months. Both legacy brands have loyal customers.",
+        objectives: ["Develop integration strategy and roadmap", "Capture synergies while minimizing disruption", "Manage customer and employee retention"],
+        keyQuestions: ["How do we sequence integration to minimize risk?", "What's the branch/brand strategy?", "How do we retain customers during integration?"],
         estimatedTime: 45,
         thumbnailCategory: "strategy",
       },
       {
-        title: "Ecosystem Strategy",
+        title: "Ecosystem Strategy Design",
         department: "Strategy",
         industry: "Automotive",
         difficulty: "Hard",
-        description: "Develop ecosystem strategy for an automaker's transition to mobility services.",
-        context: "An automaker wants to move beyond vehicle sales to mobility ecosystem (ridesharing, subscriptions, charging, insurance). Current revenue: $50B (95% vehicle sales). Vision: 30% from services by 2030. Must decide: which services to offer, build vs. partner, platform strategy. Mobility market is $200B but highly competitive with low margins.",
-        objectives: ["Define ecosystem strategy and boundaries", "Evaluate build vs. partner decisions", "Develop business model and economics"],
-        keyQuestions: ["Which services should we own vs. orchestrate?", "How do we build the platform and attract partners?", "What are realistic revenue and margin expectations?"],
-        estimatedTime: 55,
+        description: "Design an ecosystem strategy for an automotive company transitioning to mobility services.",
+        context: "An automaker sees the future shifting from vehicle ownership to mobility-as-a-service. They want to build an ecosystem including ride-sharing, vehicle subscription, connected services, and autonomous vehicles. Current strengths: manufacturing, brand, dealer network. Gaps: software, data analytics, platform capabilities. Competitors and tech companies are building similar ecosystems.",
+        objectives: ["Define ecosystem vision and strategy", "Identify build/buy/partner decisions", "Develop ecosystem monetization model"],
+        keyQuestions: ["What role should we play in the mobility ecosystem?", "Which capabilities do we build vs. partner?", "How do we manage transition from product to services?"],
+        estimatedTime: 50,
         thumbnailCategory: "strategy",
       },
       {
         title: "Sustainability Strategy",
         department: "Strategy",
-        industry: "Oil & Gas",
-        difficulty: "Hard",
-        description: "Develop long-term strategy for an oil company to transition to sustainable energy.",
-        context: "An oil major faces existential challenge: fossil fuel demand peaking by 2030. Current: $100B revenue, 95% from oil/gas. They must transition to sustainable energy while maintaining shareholder returns. Options: renewable energy (wind, solar), hydrogen, carbon capture, or focus on gas as transition fuel. Competitors pursuing different strategies with mixed success.",
-        objectives: ["Define energy transition strategy", "Balance short-term returns with long-term positioning", "Develop credible decarbonization pathway"],
-        keyQuestions: ["What is our sustainable energy portfolio?", "How fast should we transition vs. optimize legacy business?", "How do we maintain competitiveness during transition?"],
-        estimatedTime: 60,
+        industry: "Energy",
+        difficulty: "Medium",
+        description: "Develop sustainability strategy for an oil and gas company transitioning to clean energy.",
+        context: "An integrated oil & gas company faces pressure to transition to clean energy. Current business: 90% fossil fuels, 10% renewables. Investors want net-zero commitment, but shareholders expect returns. Options: invest in renewables, carbon capture, hydrogen, or manage decline of fossil fuel business. Energy transition requires $50B capital over 10 years with uncertain returns.",
+        objectives: ["Define sustainability vision and targets", "Develop energy transition strategy", "Balance stakeholder expectations"],
+        keyQuestions: ["What's our role in the energy transition?", "How fast should we transition away from fossil fuels?", "Can we deliver returns while transforming?"],
+        estimatedTime: 45,
         thumbnailCategory: "strategy",
       },
     ];
 
-    casesData.forEach((caseData) => {
-      const id = randomUUID();
-      this.cases.set(id, { id, ...caseData });
-    });
+    await db.insert(cases).values(casesData);
   }
 
-  async getAllCases(): Promise<Case[]> {
-    return Array.from(this.cases.values());
-  }
-
-  async getCaseById(id: string): Promise<Case | undefined> {
-    return this.cases.get(id);
-  }
-
-  async createSession(insertSession: InsertCaseSession): Promise<CaseSession> {
-    const id = randomUUID();
-    const session: CaseSession = { id, ...insertSession };
-    this.sessions.set(id, session);
-    return session;
+  // Sessions
+  async createSession(session: InsertCaseSession): Promise<CaseSession> {
+    const [newSession] = await db.insert(caseSessions).values(session).returning();
+    return newSession;
   }
 
   async getSessionById(id: string): Promise<CaseSession | undefined> {
-    return this.sessions.get(id);
+    const [session] = await db.select().from(caseSessions).where(eq(caseSessions.id, id));
+    return session || undefined;
+  }
+
+  async getSessionsByUserId(userId: string): Promise<CaseSession[]> {
+    return await db.select().from(caseSessions).where(eq(caseSessions.userId, userId)).orderBy(desc(caseSessions.startedAt));
   }
 
   async updateSession(id: string, updates: Partial<CaseSession>): Promise<CaseSession | undefined> {
-    const session = this.sessions.get(id);
-    if (!session) return undefined;
-    
-    const updated = { ...session, ...updates };
-    this.sessions.set(id, updated);
-    return updated;
+    const [updated] = await db.update(caseSessions).set(updates).where(eq(caseSessions.id, id)).returning();
+    return updated || undefined;
   }
 
-  async getProgress(): Promise<UserProgress> {
-    return this.progress;
+  // Progress
+  async getProgress(userId: string): Promise<UserProgress | undefined> {
+    const [progress] = await db.select().from(userProgress).where(eq(userProgress.userId, userId));
+    return progress || undefined;
   }
 
-  async updateProgress(updates: Partial<UserProgress>): Promise<UserProgress> {
-    this.progress = { ...this.progress, ...updates };
-    return this.progress;
+  async createProgress(insertProgress: InsertUserProgress): Promise<UserProgress> {
+    const [progress] = await db.insert(userProgress).values(insertProgress).returning();
+    return progress;
+  }
+
+  async updateProgress(userId: string, updates: Partial<UserProgress>): Promise<UserProgress | undefined> {
+    const [updated] = await db.update(userProgress).set(updates).where(eq(userProgress.userId, userId)).returning();
+    return updated || undefined;
+  }
+
+  // Bookmarks
+  async getBookmarksByUserId(userId: string): Promise<Bookmark[]> {
+    return await db.select().from(bookmarks).where(eq(bookmarks.userId, userId)).orderBy(desc(bookmarks.createdAt));
+  }
+
+  async createBookmark(insertBookmark: InsertBookmark): Promise<Bookmark> {
+    const [bookmark] = await db.insert(bookmarks).values(insertBookmark).returning();
+    return bookmark;
+  }
+
+  async deleteBookmark(userId: string, caseId: string): Promise<void> {
+    await db.delete(bookmarks).where(and(eq(bookmarks.userId, userId), eq(bookmarks.caseId, caseId)));
+  }
+
+  async checkBookmark(userId: string, caseId: string): Promise<boolean> {
+    const [bookmark] = await db.select().from(bookmarks).where(and(eq(bookmarks.userId, userId), eq(bookmarks.caseId, caseId)));
+    return !!bookmark;
+  }
+
+  // Notes
+  async getNotesBySessionId(sessionId: string): Promise<SessionNote[]> {
+    return await db.select().from(sessionNotes).where(eq(sessionNotes.sessionId, sessionId)).orderBy(desc(sessionNotes.createdAt));
+  }
+
+  async createNote(insertNote: InsertSessionNote): Promise<SessionNote> {
+    const [note] = await db.insert(sessionNotes).values(insertNote).returning();
+    return note;
+  }
+
+  async updateNote(id: string, content: string): Promise<SessionNote | undefined> {
+    const [updated] = await db.update(sessionNotes).set({ content, updatedAt: new Date() }).where(eq(sessionNotes.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteNote(id: string): Promise<void> {
+    await db.delete(sessionNotes).where(eq(sessionNotes.id, id));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

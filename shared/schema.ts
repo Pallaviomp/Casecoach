@@ -1,7 +1,25 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, jsonb, timestamp, boolean } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+// Users Table
+export const users = pgTable("users", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  username: varchar("username", { length: 255 }).notNull().unique(),
+  displayName: text("display_name"),
+  email: varchar("email", { length: 255 }).unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type User = typeof users.$inferSelect;
 
 // Case Studies Table
 export const cases = pgTable("cases", {
@@ -28,7 +46,8 @@ export type Case = typeof cases.$inferSelect;
 // Case Sessions Table
 export const caseSessions = pgTable("case_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  caseId: varchar("case_id").notNull(),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  caseId: varchar("case_id").notNull().references(() => cases.id),
   startedAt: text("started_at").notNull(),
   completedAt: text("completed_at"),
   status: text("status").notNull(), // in_progress, completed
@@ -57,6 +76,7 @@ export type CaseSession = typeof caseSessions.$inferSelect;
 // User Progress Table (for dashboard/tracking)
 export const userProgress = pgTable("user_progress", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().unique().references(() => users.id),
   completedCases: integer("completed_cases").notNull().default(0),
   averageScore: integer("average_score").notNull().default(0),
   totalTimeSpent: integer("total_time_spent").notNull().default(0), // in minutes
@@ -74,3 +94,95 @@ export const insertUserProgressSchema = createInsertSchema(userProgress).omit({
 
 export type InsertUserProgress = z.infer<typeof insertUserProgressSchema>;
 export type UserProgress = typeof userProgress.$inferSelect;
+
+// Bookmarks Table
+export const bookmarks = pgTable("bookmarks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  caseId: varchar("case_id").notNull().references(() => cases.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+}, (table) => ({
+  // Prevent duplicate bookmarks for same user/case combination
+  uniqueUserCase: sql`UNIQUE (user_id, case_id)`,
+}));
+
+export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
+export type Bookmark = typeof bookmarks.$inferSelect;
+
+// Session Notes Table
+export const sessionNotes = pgTable("session_notes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull().references(() => caseSessions.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSessionNoteSchema = createInsertSchema(sessionNotes).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSessionNote = z.infer<typeof insertSessionNoteSchema>;
+export type SessionNote = typeof sessionNotes.$inferSelect;
+
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  sessions: many(caseSessions),
+  progress: many(userProgress),
+  bookmarks: many(bookmarks),
+  notes: many(sessionNotes),
+}));
+
+export const casesRelations = relations(cases, ({ many }) => ({
+  sessions: many(caseSessions),
+  bookmarks: many(bookmarks),
+}));
+
+export const caseSessionsRelations = relations(caseSessions, ({ one, many }) => ({
+  user: one(users, {
+    fields: [caseSessions.userId],
+    references: [users.id],
+  }),
+  case: one(cases, {
+    fields: [caseSessions.caseId],
+    references: [cases.id],
+  }),
+  notes: many(sessionNotes),
+}));
+
+export const bookmarksRelations = relations(bookmarks, ({ one }) => ({
+  user: one(users, {
+    fields: [bookmarks.userId],
+    references: [users.id],
+  }),
+  case: one(cases, {
+    fields: [bookmarks.caseId],
+    references: [cases.id],
+  }),
+}));
+
+export const sessionNotesRelations = relations(sessionNotes, ({ one }) => ({
+  user: one(users, {
+    fields: [sessionNotes.userId],
+    references: [users.id],
+  }),
+  session: one(caseSessions, {
+    fields: [sessionNotes.sessionId],
+    references: [caseSessions.id],
+  }),
+}));
+
+export const userProgressRelations = relations(userProgress, ({ one }) => ({
+  user: one(users, {
+    fields: [userProgress.userId],
+    references: [users.id],
+  }),
+}));
