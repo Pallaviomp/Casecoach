@@ -26,13 +26,13 @@ Provide a brief, actionable hint to guide the student toward the right direction
 Focus on helping them think through the problem using frameworks like Porter's Five Forces, SWOT, or financial analysis as appropriate.`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-5",
+    model: "gpt-4o-mini",
     messages: [
       { role: "system", content: systemPrompt },
       ...caseContext.conversationHistory.slice(-6), // Last 6 messages for context
       { role: "user", content: "I need a hint to make progress on this case." }
     ],
-    max_completion_tokens: 300,
+    max_tokens: 300,
   });
 
   return response.choices[0].message.content || "Consider analyzing the key stakeholders and their motivations in this situation.";
@@ -49,13 +49,13 @@ Provide constructive feedback on the student's analysis. Acknowledge good insigh
 Be encouraging but rigorous. Use business frameworks and terminology appropriate for MBA-level analysis.`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-5",
+    model: "gpt-4o-mini",
     messages: [
       { role: "system", content: systemPrompt },
       ...caseContext.conversationHistory.slice(-6),
       { role: "user", content: userMessage }
     ],
-    max_completion_tokens: 400,
+    max_tokens: 400,
   });
 
   return response.choices[0].message.content || "That's an interesting perspective. Consider how it aligns with the case objectives.";
@@ -92,13 +92,13 @@ Provide a JSON response with the following structure:
 Be specific and constructive in your feedback.`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-5",
+    model: "gpt-4o-mini",
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: "Please evaluate my performance on this case." }
     ],
     response_format: { type: "json_object" },
-    max_completion_tokens: 1000,
+    max_tokens: 1000,
   });
 
   const result = JSON.parse(response.choices[0].message.content || '{}');
