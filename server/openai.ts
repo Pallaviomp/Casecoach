@@ -1,8 +1,10 @@
 import OpenAI from "openai";
 
-// Reference: blueprint:javascript_openai
-// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+// Using Groq API (free) - OpenAI-compatible
+const openai = new OpenAI({
+  apiKey: process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY,
+  baseURL: "https://api.groq.com/openai/v1"
+});
 
 interface CaseContext {
   title: string;
@@ -26,7 +28,7 @@ Provide a brief, actionable hint to guide the student toward the right direction
 Focus on helping them think through the problem using frameworks like Porter's Five Forces, SWOT, or financial analysis as appropriate.`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: "llama-3.3-70b-versatile",
     messages: [
       { role: "system", content: systemPrompt },
       ...caseContext.conversationHistory.slice(-6), // Last 6 messages for context
@@ -49,7 +51,7 @@ Provide constructive feedback on the student's analysis. Acknowledge good insigh
 Be encouraging but rigorous. Use business frameworks and terminology appropriate for MBA-level analysis.`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: "llama-3.3-70b-versatile",
     messages: [
       { role: "system", content: systemPrompt },
       ...caseContext.conversationHistory.slice(-6),
@@ -92,7 +94,7 @@ Provide a JSON response with the following structure:
 Be specific and constructive in your feedback.`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: "llama-3.3-70b-versatile",
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: "Please evaluate my performance on this case." }
