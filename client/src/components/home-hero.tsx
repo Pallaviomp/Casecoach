@@ -13,7 +13,7 @@ export function HomeHero() {
           alt="MBA students collaborating" 
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1B365D] to-[#1B365D]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#1B8B4D] to-[#1B8B4D]/80" />
       </div>
 
       {/* Hero Content */}

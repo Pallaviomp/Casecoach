@@ -6,18 +6,18 @@
 ## Color System
 
 ### Core Palette (User-Specified)
-- **Primary**: #1B365D (Deep Blue) - Headers, CTAs, key interactive elements
-- **Secondary**: #F39C12 (Warm Orange) - Accents, progress indicators, active states
+- **Primary**: #1B8B4D (Green) - Headers, CTAs, key interactive elements
+- **Secondary**: #1B8B4D (Green) - Accents, progress indicators, active states
 - **Background**: #FAFAFA (Light Grey) - Page backgrounds
 - **Surface**: #FFFFFF (White) - Cards, content containers
 - **Text Primary**: #2C3E50 (Dark Slate) - Body text, headings
-- **Success**: #27AE60 (Green) - Completion states, positive feedback
+- **Success**: #1B8B4D (Green) - Completion states, positive feedback
 
 ### Extended Palette
 - **Text Secondary**: #7F8C8D (Muted grey) - Supporting text, metadata
 - **Border**: #E0E0E0 - Card borders, dividers
-- **Hover States**: #152A4D (Darker blue) - Interactive element hover
-- **Warning**: #E67E22 (Orange variant) - Hints, guidance alerts
+- **Hover States**: #156F3A (Darker green) - Interactive element hover
+- **Warning**: #1B8B4D (Green) - Hints, guidance alerts
 - **Error**: #E74C3C (Red) - Critical feedback
 
 ## Typography
@@ -60,21 +60,21 @@ Primary spacing: **4, 6, 8, 12, 16, 24** (p-4, p-6, p-8, etc.)
 ### Hero Section
 **Image Strategy**: YES - Include a professional hero image showing MBA students collaborating or working on business cases
 - Full-width hero with overlay (60vh on desktop, 50vh mobile)
-- Gradient overlay: linear-gradient(135deg, #1B365D 0%, rgba(27, 54, 93, 0.8) 100%)
+- Gradient overlay: linear-gradient(135deg, #1B8B4D 0%, rgba(27, 139, 77, 0.8) 100%)
 - Centered content with large heading + subheading + primary CTA
 - Statistics bar below hero (cases available, users, completion rate)
 
 ### Case Library Cards
 - White cards with subtle shadow (shadow-md hover:shadow-lg)
 - Card structure: Thumbnail image → Category badge → Title → Difficulty indicator → Metadata (industry, duration)
-- Difficulty: Color-coded pills (Easy: #27AE60, Medium: #F39C12, Hard: #E74C3C)
+- Difficulty: Color-coded pills (Easy: #1B8B4D, Medium: #F39C12, Hard: #E74C3C)
 - Hover: Slight lift with shadow increase
 
 ### Interactive Case Solver
 - **Chat Interface**: WhatsApp/iMessage-inspired design
-- User messages: Align right, Primary blue background (#1B365D), white text
+- User messages: Align right, Primary green background (#1B8B4D), white text
 - AI responses: Align left, Light grey background (#F5F5F5), dark text
-- Hint bubbles: Orange accent (#F39C12) with icon
+- Hint bubbles: Green accent (#1B8B4D) with icon
 - Input area: Fixed bottom, white background, rounded corners
 
 ### Feedback Dashboard
@@ -84,7 +84,7 @@ Primary spacing: **4, 6, 8, 12, 16, 24** (p-4, p-6, p-8, etc.)
 - **Recommendations**: Card carousel with suggested cases
 
 ### Progress Indicators
-- Linear progress bars with orange fill (#F39C12)
+- Linear progress bars with green fill (#1B8B4D)
 - Step indicators for multi-part cases (numbered circles connected by lines)
 - Completion badges with green accents
 
@@ -127,9 +127,9 @@ Use Heroicons library (CDN) for all interface icons - outline style for navigati
 ## Interactive Elements
 
 ### Buttons
-- **Primary**: bg-[#1B365D] text-white rounded-lg px-6 py-3
-- **Secondary**: border-[#1B365D] text-[#1B365D] rounded-lg px-6 py-3
-- **CTA**: bg-[#F39C12] text-white rounded-lg px-8 py-4 (larger)
+- **Primary**: bg-[#1B8B4D] text-white rounded-lg px-6 py-3
+- **Secondary**: border-[#1B8B4D] text-[#1B8B4D] rounded-lg px-6 py-3
+- **CTA**: bg-[#1B8B4D] text-white rounded-lg px-8 py-4 (larger)
 - **Blur Background**: When on images, add backdrop-blur-sm bg-white/10
 
 ### Cards
@@ -138,7 +138,7 @@ Use Heroicons library (CDN) for all interface icons - outline style for navigati
 - Border: border border-[#E0E0E0]
 
 ### Forms
-- Input fields: border-[#E0E0E0] rounded-lg p-3 focus:border-[#1B365D]
+- Input fields: border-[#E0E0E0] rounded-lg p-3 focus:border-[#1B8B4D]
 - Labels: Open Sans 600, text-[#2C3E50]
 
 ## Responsive Behavior
