@@ -1,4 +1,10 @@
 import OpenAI from "openai";
+import { 
+  CASE_INTERVIEW_FRAMEWORK, 
+  HINT_GUIDELINES, 
+  FEEDBACK_GUIDELINES, 
+  EVALUATION_GUIDELINES 
+} from "./case-interview-framework";
 
 // Using Groq API (free) - OpenAI-compatible
 const openai = new OpenAI({
@@ -15,17 +21,18 @@ interface CaseContext {
 }
 
 export async function generateHint(caseContext: CaseContext): Promise<string> {
-  const systemPrompt = `You are an expert business consultant helping an MBA student solve a business case. 
-The case is: "${caseContext.title}".
+  const systemPrompt = `${CASE_INTERVIEW_FRAMEWORK}
 
-Context: ${caseContext.context}
+## Current Case Details
 
-Objectives: ${caseContext.objectives.join(', ')}
+**Case**: "${caseContext.title}"
+**Context**: ${caseContext.context}
+**Objectives**: ${caseContext.objectives.join(', ')}
+**Key Questions**: ${caseContext.keyQuestions.join(', ')}
 
-Key Questions: ${caseContext.keyQuestions.join(', ')}
+${HINT_GUIDELINES}
 
-Provide a brief, actionable hint to guide the student toward the right direction without giving away the complete answer. 
-Focus on helping them think through the problem using frameworks like Porter's Five Forces, SWOT, or financial analysis as appropriate.`;
+Provide a hint that guides the candidate's thinking while preserving the learning opportunity.`;
 
   const response = await openai.chat.completions.create({
     model: "llama-3.3-70b-versatile",
@@ -41,14 +48,17 @@ Focus on helping them think through the problem using frameworks like Porter's F
 }
 
 export async function generateFeedback(caseContext: CaseContext, userMessage: string): Promise<string> {
-  const systemPrompt = `You are an expert business consultant providing real-time feedback to an MBA student solving a business case.
+  const systemPrompt = `${CASE_INTERVIEW_FRAMEWORK}
 
-Case: "${caseContext.title}"
-Context: ${caseContext.context}
-Objectives: ${caseContext.objectives.join(', ')}
+## Current Case Details
 
-Provide constructive feedback on the student's analysis. Acknowledge good insights and gently guide them if they're off track. 
-Be encouraging but rigorous. Use business frameworks and terminology appropriate for MBA-level analysis.`;
+**Case**: "${caseContext.title}"
+**Context**: ${caseContext.context}
+**Objectives**: ${caseContext.objectives.join(', ')}
+
+${FEEDBACK_GUIDELINES}
+
+Provide real-time feedback on the candidate's analysis using the framework guidelines above.`;
 
   const response = await openai.chat.completions.create({
     model: "llama-3.3-70b-versatile",
@@ -74,24 +84,29 @@ export async function generatePerformanceAnalysis(caseContext: CaseContext): Pro
     .map(msg => msg.content)
     .join('\n');
 
-  const systemPrompt = `You are an expert business case evaluator. Analyze the student's performance on this case and provide a detailed assessment.
+  const systemPrompt = `${CASE_INTERVIEW_FRAMEWORK}
 
-Case: "${caseContext.title}"
-Context: ${caseContext.context}
-Objectives: ${caseContext.objectives.join(', ')}
+## Current Case Details
 
-Student's Analysis:
+**Case**: "${caseContext.title}"
+**Context**: ${caseContext.context}
+**Objectives**: ${caseContext.objectives.join(', ')}
+
+## Candidate's Analysis
+
 ${conversationSummary}
+
+${EVALUATION_GUIDELINES}
 
 Provide a JSON response with the following structure:
 {
-  "score": <number 0-100>,
-  "strengths": [<array of 3-4 specific strengths>],
-  "weaknesses": [<array of 3-4 areas for improvement>],
-  "recommendations": [<array of 3-4 specific case recommendations for future practice>]
+  "score": <number 0-100 based on CASE methodology>,
+  "strengths": [<array of 3-4 specific strengths with examples>],
+  "weaknesses": [<array of 3-4 areas for improvement with specifics>],
+  "recommendations": [<array of 3-4 actionable recommendations for improvement>]
 }
 
-Be specific and constructive in your feedback.`;
+Evaluate using the CASE methodology and all criteria defined in the framework. Be specific and constructive.`;
 
   const response = await openai.chat.completions.create({
     model: "llama-3.3-70b-versatile",
