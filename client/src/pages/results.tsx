@@ -124,13 +124,32 @@ export default function Results() {
             <CheckCircle2 className="h-5 w-5 text-emerald-500" />
             <h3 className="font-serif text-xl font-bold text-foreground">What You Did Well</h3>
           </div>
-          <ul className="space-y-3">
-            {performance.strengths.map((strength, index) => (
-              <li key={index} className="flex items-start gap-3" data-testid={`strength-${index}`}>
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-                <span className="text-foreground">{strength}</span>
-              </li>
-            ))}
+          <ul className="space-y-4">
+            {performance.strengths.map((strength, index) => {
+              // Parse the detailed format: **Competency (Score)**: Description
+              const match = strength.match(/\*\*(.*?)\*\*\s*(\(.*?\))?\s*:\s*(.*)/);
+              if (match) {
+                const [, competency, score, description] = match;
+                return (
+                  <li key={index} className="flex items-start gap-3" data-testid={`strength-${index}`}>
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                    <div className="flex-1">
+                      <div className="font-semibold text-foreground">
+                        {competency} {score && <span className="text-emerald-600 dark:text-emerald-400">{score}</span>}
+                      </div>
+                      <div className="mt-1 text-muted-foreground">{description}</div>
+                    </div>
+                  </li>
+                );
+              }
+              // Fallback to simple display
+              return (
+                <li key={index} className="flex items-start gap-3" data-testid={`strength-${index}`}>
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                  <span className="text-foreground">{strength}</span>
+                </li>
+              );
+            })}
           </ul>
         </Card>
 
@@ -140,13 +159,56 @@ export default function Results() {
             <XCircle className="h-5 w-5 text-amber-500" />
             <h3 className="font-serif text-xl font-bold text-foreground">Areas for Improvement</h3>
           </div>
-          <ul className="space-y-3">
-            {performance.weaknesses.map((weakness, index) => (
-              <li key={index} className="flex items-start gap-3" data-testid={`weakness-${index}`}>
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
-                <span className="text-foreground">{weakness}</span>
-              </li>
-            ))}
+          <ul className="space-y-4">
+            {performance.weaknesses.map((weakness, index) => {
+              // Parse: **Competency**: What they said → What they could have said. Practice needed: suggestion
+              const parts = weakness.split('→');
+              const headerMatch = weakness.match(/\*\*(.*?)\*\*\s*:\s*(.*?)(?:→|$)/);
+              const practiceMatch = weakness.match(/Practice needed:\s*(.*)/i);
+              
+              if (headerMatch) {
+                const [, competency, current] = headerMatch;
+                const improved = parts[1]?.split('Practice needed:')[0]?.trim();
+                const practice = practiceMatch?.[1];
+                
+                return (
+                  <li key={index} className="flex items-start gap-3" data-testid={`weakness-${index}`}>
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+                    <div className="flex-1">
+                      <div className="font-semibold text-foreground">{competency}</div>
+                      {parts.length > 1 ? (
+                        <div className="mt-1 space-y-1">
+                          <div className="text-sm text-muted-foreground">
+                            <span className="text-rose-600 dark:text-rose-400">What you said:</span> {current}
+                          </div>
+                          {improved && (
+                            <div className="text-sm text-muted-foreground">
+                              <span className="text-emerald-600 dark:text-emerald-400">Better approach:</span> {improved}
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="mt-1 text-muted-foreground">{current}</div>
+                      )}
+                      {practice && (
+                        <div className="mt-2 rounded-md bg-amber-500/10 px-3 py-2 text-sm">
+                          <span className="font-medium text-amber-700 dark:text-amber-400">Practice needed:</span>{' '}
+                          <span className="text-muted-foreground">{practice}</span>
+                        </div>
+                      )}
+                    </div>
+                  </li>
+                );
+              }
+              
+              // Fallback
+              return (
+                <li key={index} className="flex items-start gap-3" data-testid={`weakness-${index}`}>
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" />
+                  <span className="text-foreground">{weakness}</span>
+                </li>
+              );
+            })}
           </ul>
         </Card>
 
@@ -156,13 +218,30 @@ export default function Results() {
             <TrendingUp className="h-5 w-5 text-primary" />
             <h3 className="font-serif text-xl font-bold text-foreground">Recommended Next Steps</h3>
           </div>
-          <ul className="space-y-3">
-            {performance.recommendations.map((rec, index) => (
-              <li key={index} className="flex items-start gap-3" data-testid={`recommendation-${index}`}>
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
-                <span className="text-foreground">{rec}</span>
-              </li>
-            ))}
+          <ul className="space-y-4">
+            {performance.recommendations.map((rec, index) => {
+              // Parse: **Practice Area**: Description
+              const match = rec.match(/\*\*(.*?)\*\*\s*:\s*(.*)/);
+              if (match) {
+                const [, category, description] = match;
+                return (
+                  <li key={index} className="flex items-start gap-3" data-testid={`recommendation-${index}`}>
+                    <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                    <div className="flex-1">
+                      <div className="font-semibold text-primary">{category}</div>
+                      <div className="mt-1 text-muted-foreground">{description}</div>
+                    </div>
+                  </li>
+                );
+              }
+              // Fallback
+              return (
+                <li key={index} className="flex items-start gap-3" data-testid={`recommendation-${index}`}>
+                  <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />
+                  <span className="text-foreground">{rec}</span>
+                </li>
+              );
+            })}
           </ul>
         </Card>
 
