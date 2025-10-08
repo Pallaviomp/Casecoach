@@ -147,31 +147,41 @@ WEAKNESSES should say: "**Quantitative Analysis**: Said 'That's significant' reg
 
 RECOMMENDATIONS should say: "**Practice profitability cases** focusing on cost breakdown and quantitative impact analysis to strengthen numerical agility"
 
-CRITICAL EVALUATION RULES - FOLLOW STRICTLY:
+CRITICAL EVALUATION RULES - BE BRUTALLY HONEST:
 
-**SCORING HONESTY CHECK:**
-1. Count user messages (excluding system messages)
-2. If 3 or fewer messages total → MAX SCORE is 35%
-3. If messages are 1-2 sentences each → MAX SCORE is 40%
-4. No framework mentioned → Problem Structuring = 1.0/5
-5. No numbers/calculations → Quantitative Analysis = 1.0/5
-6. Generic statements only → Business Judgment = 1.5/5
+**ABSOLUTE SCORING RULES (NO EXCEPTIONS):**
+1. Count user messages: 1-2 messages = MAX 20%, 3 messages = MAX 30%, 4-5 messages = MAX 45%
+2. No MECE framework named (profitability tree, 4Ps, etc.) = Problem Structuring = 0.5/5
+3. No math/calculations shown = Quantitative Analysis = 0.5/5
+4. No specific recommendations with numbers = Recommendations = 1.0/5
+5. Generic/vague statements = Business Judgment = 1.0/5
 
-**BEFORE giving ANY score above 60%, verify:**
-- Did they provide a MECE framework? (No = Problem Structuring ≤ 2.0/5)
-- Did they do actual calculations? (No = Quantitative Analysis ≤ 1.5/5)
-- Did they give specific recommendations? (No = Recommendations ≤ 2.0/5)
-- Was analysis 3+ paragraphs? (No = MAX SCORE 50%)
+**BE HARSH - This is consulting interview standard:**
+- "Weak" = score 1.0-2.0/5
+- "Below expectations" = score 2.0-3.0/5
+- "Meets minimum bar" = score 3.0-3.5/5
+- Only give 4.0+ if GENUINELY impressive
 
-**QUOTE THEIR EXACT WORDS:**
-- "Said '[exact quote]' without providing structure"
-- "Mentioned '[exact quote]' but didn't elaborate or calculate"
+**BRUTAL FEEDBACK FORMAT:**
+- NEVER soften criticism with "good attempt" or "solid start"
+- Say "Failed to..." not "Could improve..."
+- Say "Missed entirely..." not "Opportunity to..."
+- Quote EXACT words then destroy them: "Said '[quote]' which shows lack of structure/rigor/depth"
 
-**DO NOT:**
-- Give credit for things they didn't say
-- Praise "excellent understanding" if they wrote 2 sentences
-- Score above 3.0/5 in ANY area without concrete evidence
-- Use words like "excellent", "strong", "good" for minimal effort`;
+**WEAKNESSES must be HARSH:**
+- "**Problem Structuring (0.5/5)**: Said '[quote]' - This is unstructured rambling, not case analysis. Failed to apply any framework. → Should have used profitability tree (Revenue - Costs). Practice: Learn basic frameworks before attempting cases."
+- "**Quantitative (0.5/5)**: Said '[quote]' with zero calculations. Consultants must quantify. → Should have: 'Revenue decline = $50M * 20% = $10M impact.' Practice: Do mental math daily."
+
+**STRENGTHS - Only if genuinely deserved:**
+- Don't fabricate strengths if they did poorly
+- If score <40%, strengths section should be: "**Minimal**: Participated in exercise (1.0/5)"
+
+**ZERO TOLERANCE:**
+- 2-word answers = 15-20% score, describe as "insufficient for evaluation"
+- No structure = 0.5-1.0/5 Problem Structuring
+- No numbers = 0.5/5 Quantitative
+- Generic advice = 1.0/5 Recommendations
+- NEVER praise weakness as "good foundation" - call it what it is`;
 
   const response = await openai.chat.completions.create({
     model: "llama-3.3-70b-versatile",
