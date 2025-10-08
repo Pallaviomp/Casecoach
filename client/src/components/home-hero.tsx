@@ -17,10 +17,10 @@ export function HomeHero() {
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 flex h-full items-center pb-32">
+      <div className="relative z-10 flex h-full items-center pb-32 pt-8">
         <div className="container mx-auto max-w-7xl px-6">
           <div className="max-w-3xl">
-            <h1 className="font-serif text-5xl font-bold text-white md:text-6xl lg:text-7xl">
+            <h1 className="font-serif text-5xl font-bold text-white md:text-6xl lg:text-7xl leading-tight">
               Master Business Cases with AI Guidance
             </h1>
             <p className="mt-6 text-lg text-white/90 md:text-xl">
