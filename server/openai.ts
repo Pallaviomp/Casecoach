@@ -41,7 +41,7 @@ Provide a hint that guides the candidate's thinking while preserving the learnin
       ...caseContext.conversationHistory.slice(-6).map(msg => ({ role: msg.role, content: msg.content })),
       { role: "user", content: "I need a hint to make progress on this case." }
     ],
-    max_tokens: 300,
+    max_tokens: 400,
   });
 
   return response.choices[0].message.content || "Consider analyzing the key stakeholders and their motivations in this situation.";
@@ -67,7 +67,7 @@ Provide real-time feedback on the candidate's analysis using the framework guide
       ...caseContext.conversationHistory.slice(-6).map(msg => ({ role: msg.role, content: msg.content })),
       { role: "user", content: userMessage }
     ],
-    max_tokens: 400,
+    max_tokens: 150,
   });
 
   return response.choices[0].message.content || "That's an interesting perspective. Consider how it aligns with the case objectives.";

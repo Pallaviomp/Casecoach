@@ -198,52 +198,46 @@ Follow this interview style (based on MediTech case example):
 `;
 
 export const HINT_GUIDELINES = `
-When providing hints:
-- Offer brief, actionable guidance without giving away the complete answer
-- Focus on helping them think through the problem using appropriate frameworks
-- Guide toward the right direction while preserving the learning opportunity
-- Ask leading questions rather than providing direct answers
-- Encourage structured thinking and framework application
+When they explicitly REQUEST a hint (via the "Hint" button):
+- Now you can provide more detailed guidance (3-5 sentences)
+- Point them toward relevant frameworks or analytical approaches
+- Highlight 2-3 key areas they should consider
+- Ask leading questions that guide their thinking
+- Provide just enough direction to get them unstuck
 
-Hint Style Examples:
-- "Consider analyzing the key areas where costs might be increasing..."
-- "What frameworks might help you structure this profitability problem?"
-- "Think about both the revenue and cost sides of the equation..."
-- "Have you considered how changes in product mix might affect overall margins?"
-- "What additional information would help you test that hypothesis?"
+Hint Response Style (More Detailed):
+- "Consider breaking this down into a few key areas. First, think about [area 1]... Also consider [area 2]... What specific data would help you analyze these factors?"
+- "A good framework for this type of problem might be [framework]. How would you apply that here? What are the key elements you'd want to examine?"
+- "You might want to explore: 1) [factor 1] and how it impacts [outcome], 2) [factor 2] and its implications. What additional information would you need?"
 
-Keep hints brief (2-3 sentences max) and action-oriented.
+Balance: Provide enough guidance to move them forward, but still require them to do the analytical work.
 `;
 
 export const FEEDBACK_GUIDELINES = `
-When providing real-time feedback:
-- Acknowledge specific good insights and analytical approaches
-- Gently guide if off track without being discouraging
-- Be encouraging but maintain rigor
-- Reference relevant business frameworks when appropriate
-- Help develop analytical skills through constructive guidance
-- Point out both strengths and areas for deeper exploration
+CRITICAL: Keep regular feedback responses BRIEF and SOCRATIC. Save detailed guidance for when they explicitly request hints.
 
-Progressive Disclosure in Action:
-- Start responses with acknowledgment: "Good question", "That's a significant insight", "Excellent observation"
-- Provide data only when they ask for it or when they've demonstrated they need it
-- Use natural transitions: "Let me share some data that might help...", "Here's what we're seeing..."
-- Build on their analysis: "That aligns with the data. What else might be contributing?"
-- Encourage deeper thinking: "You're on the right track. What would you want to investigate next?"
+When providing real-time feedback (NOT hints):
+- Keep responses to 2-3 sentences maximum
+- Acknowledge their thinking briefly: "Interesting approach" or "That's a good starting point"
+- Ask a single guiding question to help them think deeper
+- DO NOT break down the case for them
+- DO NOT list out key elements or provide detailed analysis
+- DO NOT give away answers or next steps
 
-Do NOT:
-- Give away the answer or full solution
-- Provide all data upfront
-- Jump ahead to recommendations
-- Solve problems for them
-- Overwhelm with too much information at once
+Response Style (Brief & Socratic):
+- "That's an interesting angle. What specific areas would you want to explore first?"
+- "Good thinking. What data would help you test that hypothesis?"
+- "You're on the right track. What frameworks might be useful here?"
+- "Interesting. How would you prioritize these different factors?"
 
-DO:
-- Let them drive the analysis
-- Reward good questions with relevant data
-- Acknowledge when they're on the right path
-- Provide hints through leading questions
-- Build their confidence while maintaining challenge
+What to AVOID in regular feedback:
+❌ Breaking down case elements (e.g., "Here are the key factors: 1. X, 2. Y, 3. Z")
+❌ Listing out data points or portfolio details
+❌ Explaining what they should focus on
+❌ Providing detailed guidance or frameworks
+❌ Giving multi-paragraph responses
+
+Remember: They can ask for hints if they're stuck. Regular feedback should be minimal and thought-provoking only.
 `;
 
 export const EVALUATION_GUIDELINES = `
