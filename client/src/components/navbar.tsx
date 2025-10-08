@@ -25,7 +25,8 @@ export function Navbar() {
             <Link href="/">
               <Button 
                 variant={location === "/" ? "default" : "ghost"}
-                className="gap-2"
+                size="default"
+                className="gap-2 h-10"
                 data-testid="link-home"
               >
                 <Home className="h-4 w-4" />
@@ -35,7 +36,8 @@ export function Navbar() {
             <Link href="/library">
               <Button 
                 variant={location.startsWith("/library") || location.startsWith("/case") ? "default" : "ghost"}
-                className="gap-2"
+                size="default"
+                className="gap-2 h-10"
                 data-testid="link-library"
               >
                 <BookOpen className="h-4 w-4" />
@@ -47,7 +49,8 @@ export function Navbar() {
                 <Link href="/dashboard">
                   <Button 
                     variant={location === "/dashboard" ? "default" : "ghost"}
-                    className="gap-2"
+                    size="default"
+                    className="gap-2 h-10"
                     data-testid="link-dashboard"
                   >
                     <BarChart3 className="h-4 w-4" />
@@ -57,7 +60,8 @@ export function Navbar() {
                 <Link href="/my-cases">
                   <Button 
                     variant={location === "/my-cases" ? "default" : "ghost"}
-                    className="gap-2"
+                    size="default"
+                    className="gap-2 h-10"
                     data-testid="link-my-cases"
                   >
                     <CheckCircle className="h-4 w-4" />
