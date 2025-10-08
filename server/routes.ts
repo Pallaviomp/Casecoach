@@ -257,8 +257,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timeSpent
       );
 
-      res.json({ success: true });
+      res.json({ success: true, sessionId });
     } catch (error: any) {
+      console.error("Error in /api/sessions/complete:", error);
       res.status(500).json({ error: error.message });
     }
   });

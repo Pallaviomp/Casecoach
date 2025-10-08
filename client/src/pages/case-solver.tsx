@@ -156,9 +156,10 @@ export default function CaseSolver() {
       const response = await apiRequest("POST", "/api/sessions/complete", { sessionId });
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
-      setLocation(`/results/${sessionId}`);
+      const completedSessionId = data.sessionId || sessionId;
+      setLocation(`/results/${completedSessionId}`);
     },
     onError: (error: Error) => {
       toast({
@@ -178,12 +179,6 @@ export default function CaseSolver() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [session?.messages]);
-
-  useEffect(() => {
-    if (session?.status === "completed" && sessionId) {
-      setLocation(`/results/${sessionId}`);
-    }
-  }, [session?.status, sessionId]);
 
   const handleSend = () => {
     if (input.trim() && !sendMessageMutation.isPending) {
