@@ -1,0 +1,180 @@
+Case Interview Simulation
+Case: Declining Profitability at MediTech
+Introduction & Case Presentation (2-3 minutes)
+Interviewer: Good morning. My name is Sarah, and I'll be conducting your case interview today. Before we begin, do you have any questions about the format?
+Interviewee: Good morning, Sarah. No, I'm familiar with the case interview format, but I appreciate the offer.
+Interviewer: Great. Let me present the case to you. Our client is MediTech, a mid-sized medical device manufacturer that specializes in diagnostic equipment. They've been in business for about 15 years and have historically maintained a healthy 12% profit margin. However, over the past two years, they've seen their margins decline steadily to around 5%, which has alarmed the executive team. The CEO has asked us to diagnose the problem and recommend solutions to restore their profitability. How would you approach this?
+Clarification Phase (2-3 minutes)
+Interviewee: Thank you for the overview. Before I start structuring my approach, I'd like to ask a few clarifying questions to better understand the situation.
+First, has MediTech made any significant changes to their business in the past two years that might coincide with the decline in margins?
+Interviewer: Good question. Two years ago, MediTech expanded their product line to include portable diagnostic devices, which required some new manufacturing processes and hiring additional engineers.
+Interviewee: I see. And has the overall market for diagnostic equipment changed during this period? Are competitors facing similar profitability challenges?
+Interviewer: The market has been growing at about 8% annually, and major competitors have maintained their historical profit margins of 10-15%.
+Interviewee: Has there been any significant change in MediTech's revenue during this period, or is the issue primarily with costs?
+Interviewer: Revenue has actually increased by 15% year-over-year, but costs have grown at a faster rate.
+Interviewee: One last question before I structure my approach - has the company expanded into new geographic markets or changed their distribution channels?
+Interviewer: Yes, with the new portable devices, they've begun selling through online channels directly to smaller clinics and practices, whereas before they primarily sold through distributors to hospitals.
+Structure Development (4-5 minutes)
+Interviewee: Thank you for that context. I'd like to structure my approach to this profitability case using a comprehensive framework.
+First, I'll examine the revenue side to understand if there are pricing or volume issues affecting overall profitability. Then I'll analyze the cost structure to identify if rising costs are the primary driver of margin decline. Finally, I'll look at potential strategic or operational issues that might be affecting efficiency.
+Let me visualize this as an issue tree:
+                       MediTech Declining Profitability
+                                     |
+        +--------------------------+-+----------------------------+
+        |                          |                              |
+    Revenue Issues            Cost Issues               Strategic/Operational Issues
+        |                          |                              |
+  +-----+-----+              +----+-----+               +--------+--------+
+  |     |     |              |    |     |               |        |        |
+Pricing Volume Mix       Variable Fixed Efficiency   Products Processes Organization
+
+Let me break this down more specifically:
+Revenue Analysis
+
+
+Pricing strategy for both traditional and new product lines
+Sales volume by product category
+Product mix and its impact on overall margins
+Customer segment profitability
+Channel economics (traditional distributor vs. new direct online sales)
+Cost Analysis
+
+
+Fixed vs. variable cost trends
+COGS breakdown (materials, labor, overhead)
+R&D expenditures, especially for new product lines
+Sales and marketing expenses by channel
+G&A costs and potential scale inefficiencies
+Strategic and Operational Assessment
+
+
+New product development efficiency
+Manufacturing processes for new vs. traditional products
+Supply chain optimization
+Organizational structure and potential redundancies
+Competitor benchmarking
+[At this point, I would sketch this profitability framework on paper for the interviewer to see]
+                   Profitability Framework
+                             |
+          +------------------+------------------+
+          |                                     |
+       Revenue                                Costs
+          |                                     |
+ +--------+--------+                  +---------+---------+
+ |        |        |                  |         |         |
+Price   Volume   Mix               Variable    Fixed   One-time
+ |                                    |
+ |                           +--------+--------+
+ |                           |        |        |
+ |                        Materials  Labor   Overhead
+ |
+ +---------------------+
+ |        |            |
+Products Customers Channels
+
+Does this structure seem appropriate for addressing the client's concerns?
+Interviewer: Yes, that's a comprehensive approach. Let's move forward with your analysis.
+Analysis Phase (10-15 minutes)
+Interviewer: Let's start with the revenue side. Here's some data on MediTech's revenue by product line and channel for the past three years.
+Category
+2 Years Ago
+1 Year Ago
+Current Year
+Traditional Products
+$85M
+$80M
+$75M
+Portable Devices
+$0
+$20M
+$40M
+Total Revenue
+$85M
+$100M
+$115M
+Distributor Channel
+$85M
+$80M
+$75M
+Direct Online Channel
+$0
+$20M
+$40M
+
+Interviewee: This is helpful information. I can see that while overall revenue is growing, it's driven entirely by the new portable devices, while the traditional product revenue is declining slightly. I'd like to understand the margin profile of each product line to see if this shift in product mix is contributing to the overall margin decline.
+Interviewer: Good insight. Here's the gross margin by product line:
+Product Line
+Gross Margin
+Traditional Products
+60%
+Portable Devices
+40%
+
+Interviewee: That's significant. The portable devices have a substantially lower gross margin than the traditional products. As these devices grow as a percentage of total sales, they're dragging down the overall margin.
+Now I'd like to explore the cost structure more deeply. Could you share information about how the company's major cost categories have changed over the past two years?
+Interviewer: Here's a breakdown of costs as a percentage of revenue:
+Cost Category
+2 Years Ago
+Current Year
+COGS
+40%
+48%
+R&D
+15%
+18%
+Sales & Marketing
+20%
+22%
+G&A
+13%
+7%
+Total Costs
+88%
+95%
+Profit Margin
+12%
+5%
+
+Interviewee: Thank you. Several insights emerge from this data:
+COGS has increased significantly as a percentage of revenue, which aligns with the shift toward lower-margin portable devices
+R&D costs have increased slightly, likely due to investment in the new product line
+Sales and marketing costs have increased marginally, possibly related to establishing the new direct channel
+G&A costs have actually decreased as a percentage of revenue, suggesting good overhead control
+I'd like to dig deeper into the COGS increase. Can you provide a breakdown of what's driving the higher COGS for the portable devices compared to traditional products?
+Interviewer: The portable devices require some specialized components that are currently sourced from a single supplier at premium prices. Additionally, the manufacturing process isn't yet optimized, resulting in higher labor costs per unit and more quality control issues.
+Interviewee: That's very helpful. Now I'd like to explore the sales and marketing expenses by channel. Is the direct online channel more or less expensive to maintain than the traditional distributor channel?
+Interviewer: The direct online channel currently has a sales and marketing cost of 25% of revenue, compared to 18% for the distributor channel. The company has had to invest heavily in digital marketing and a new e-commerce platform.
+Interviewee: One final area I'd like to explore is pricing. Has the company been able to maintain its pricing in both the traditional and new product lines, or has there been pressure to discount?
+Interviewer: Good question. The traditional products have maintained stable pricing, but the portable devices have faced significant price competition, with average selling prices about 10% below initial targets.
+Recommendation Phase (3-5 minutes)
+Interviewee: Based on my analysis, I've identified several key factors contributing to MediTech's declining profitability, and I'd like to present my recommendations.
+Let me first summarize my key findings with this diagnostic framework:
+    
+
+The core issue appears to be that while the new portable device product line is driving revenue growth, it's doing so at significantly lower margins than the traditional business due to:
+Higher COGS from premium-priced components and inefficient manufacturing
+Higher sales and marketing costs in the direct online channel
+Price pressure resulting in lower-than-planned average selling prices
+My recommendations fall into three categories:
+1. Cost Optimization
+Develop alternative suppliers for key components to reduce dependency and cost
+Invest in manufacturing process optimization for portable devices to reduce labor costs and quality issues
+Implement a cost-reduction program targeting 15% savings in COGS within 12 months
+2. Revenue Enhancement
+Develop value-added services for the traditional product line to slow the revenue decline
+Introduce premium versions of portable devices with higher margins to improve product mix
+Implement value-based pricing strategies highlighting unique benefits compared to competitors
+3. Channel Efficiency
+Optimize digital marketing spend to improve customer acquisition costs in the online channel
+Explore hybrid models where distributors could also sell portable devices to leverage existing relationships
+Develop a clear ROI framework for marketing investments with regular performance reviews
+These initiatives should help restore margins to at least 9-10% within 12 months, with potential to return to historical levels over a two-year period as manufacturing efficiencies improve and the product mix stabilizes.
+Feedback & Discussion (2-3 minutes)
+Interviewer: Thank you for your analysis and recommendations. You did a good job structuring the problem and methodically working through the revenue and cost drivers. Your identification of the core issues - the lower margins in the new product line and channels - was spot on.
+I particularly liked how you connected your recommendations directly to the problems you identified. Your suggestions around developing alternative suppliers and optimizing the manufacturing process address the root causes rather than just symptoms.
+One area you could have explored further is the organizational capabilities. As MediTech shifts from primarily selling through distributors to hospitals to also selling directly online to smaller clinics, they might need different skills and structures.
+Do you have any questions for me about the case or your performance?
+Interviewee: Thank you for the feedback. That's a great point about organizational capabilities - I should have explored whether they have the right talent and structure to succeed in the direct online channel.
+I'm curious - in your experience, when companies expand into new product lines with different margin profiles, what are the most common pitfalls they encounter?
+Interviewer: Great question. The most common pitfall is exactly what we saw here - companies often underestimate the true costs of entering new markets or product categories. They focus on the revenue growth potential without fully accounting for different cost structures or capabilities required. Another common issue is trying to use the same metrics and success criteria across very different business models, when they may need segment-specific KPIs and targets.
+
