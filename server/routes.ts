@@ -126,6 +126,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Case not found" });
       }
 
+      // If this is the first user message, update startedAt to now (start the timer)
+      const isFirstMessage = session.messages.filter(m => m.role === 'user').length === 0;
+      if (isFirstMessage) {
+        await storage.updateSession(sessionId, {
+          startedAt: new Date().toISOString()
+        });
+      }
+
       // Add user message
       const userMessage = {
         role: "user" as const,
@@ -234,7 +242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const timeSpent = Math.floor((endTime - startTime) / 60000); // minutes
 
       // Generate performance analysis
-      const performance = await generatePerformanceAnalysis({
+      const analysisResult = await generatePerformanceAnalysis({
         title: caseData.title,
         context: caseData.context,
         objectives: caseData.objectives,
@@ -242,7 +250,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         conversationHistory: session.messages,
       });
 
-      performance.timeSpent = timeSpent;
+      const performance = {
+        ...analysisResult,
+        timeSpent,
+      };
 
       // Complete session and update progress atomically in a transaction
       await storage.completeSessionWithProgress(
