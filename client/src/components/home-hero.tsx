@@ -28,11 +28,11 @@ export function HomeHero() {
               real-time feedback, and personalized recommendations across Finance, Marketing, 
               Operations, and Strategy.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4 mb-8">
+            <div className="mt-8 flex flex-wrap items-center gap-4 mb-8">
               <Link href="/library">
                 <Button 
                   size="lg" 
-                  className="bg-primary text-white hover-elevate active-elevate-2"
+                  className="bg-primary text-white hover-elevate active-elevate-2 h-12"
                   data-testid="button-browse-cases"
                 >
                   Browse Cases
@@ -41,7 +41,7 @@ export function HomeHero() {
               <Link href="/library">
                 <Button 
                   size="lg" 
-                  className="bg-primary text-white hover-elevate active-elevate-2"
+                  className="bg-primary text-white hover-elevate active-elevate-2 h-12"
                   data-testid="button-get-started"
                 >
                   Get Started
