@@ -58,27 +58,31 @@ export default function Dashboard() {
       label: "Cases Completed",
       value: progress?.completedCases || 0,
       color: "text-primary",
+      bgColor: "bg-primary/10",
       testId: "stat-completed"
     },
     {
       icon: Award,
       label: "Average Score",
       value: `${progress?.averageScore || 0}%`,
-      color: "text-secondary",
+      color: "text-blue-600",
+      bgColor: "bg-blue-100",
       testId: "stat-average-score"
     },
     {
       icon: Clock,
       label: "Total Time",
       value: `${Math.floor((progress?.totalTimeSpent || 0) / 60)}h ${(progress?.totalTimeSpent || 0) % 60}m`,
-      color: "text-[#27AE60]",
+      color: "text-amber-600",
+      bgColor: "bg-amber-100",
       testId: "stat-total-time"
     },
     {
       icon: TrendingUp,
       label: "Current Streak",
       value: "0 days",
-      color: "text-destructive",
+      color: "text-purple-600",
+      bgColor: "bg-purple-100",
       testId: "stat-streak"
     },
   ];
@@ -129,7 +133,7 @@ export default function Dashboard() {
                     {stat.value}
                   </p>
                 </div>
-                <div className={`flex h-12 w-12 items-center justify-center rounded-full bg-muted ${stat.color}`}>
+                <div className={`flex h-12 w-12 items-center justify-center rounded-full ${stat.bgColor} ${stat.color}`}>
                   <stat.icon className="h-6 w-6" />
                 </div>
               </div>
