@@ -1,0 +1,149 @@
+Case Interview Feedback Evaluation Framework
+Overview
+This feedback framework provides a structured approach for evaluating candidates' performance in consulting case interviews. It integrates both quantitative scoring and qualitative assessment across key competency areas to deliver consistent, actionable feedback that helps identify top talent while providing valuable development insights.
+Evaluation Structure
+Core Competency Assessment Matrix
+Competency Area
+Weight
+Rating (1-5)
+Key Performance Indicators
+Problem Structuring & Framework Application
+20%
+
+
+• Issue tree development<br>• MECE approach<br>• Framework adaptation<br>• Prioritization<br>• Hypothesis formation
+Quantitative Analysis
+20%
+
+
+• Calculation accuracy<br>• Data interpretation<br>• Numerical reasoning<br>• Chart/graph interpretation<br>• Key insight identification
+Qualitative Analysis & Business Judgment
+20%
+
+
+• Strategic thinking<br>• Industry knowledge application<br>• Root cause identification<br>• Practical insights<br>• Risk assessment
+Recommendation Quality
+15%
+
+
+• Solution relevance<br>• Implementation feasibility<br>• Prioritization of actions<br>• Consideration of constraints<br>• Impact assessment
+Communication & Synthesis
+15%
+
+
+• Clarity of expression<br>• Logical flow<br>• Visual organization<br>• Executive presence<br>• Time management
+Process Management
+10%
+
+
+• Time allocation<br>• Adaptability<br>• Question quality<br>• Note organization<br>• Progress tracking
+
+Rating Scale:
+Needs Significant Development - Performance substantially below expectations
+Developing - Performance below expectations with some positive elements
+Meets Expectations - Solid performance meeting consulting standards
+Exceeds Expectations - Strong performance exceeding typical standards
+Exceptional - Outstanding performance demonstrating mastery
+Phase-Specific Assessment
+Clarification Phase (15%)
+Question quality and relevance
+Understanding of problem statement
+Establishment of success criteria
+Information extraction effectiveness
+Assumptions management
+Structure Phase (20%)
+Framework selection appropriateness
+Customization to case specifics
+MECE principle application
+Prioritization of key areas
+Visual organization and presentation
+Analysis Phase (40%)
+Data request relevance
+Calculation accuracy and approach
+Insight generation from data
+Hypothesis testing methodology
+Adaptability to new information
+Recommendation Phase (25%)
+Synthesis of key findings
+Actionability of recommendations
+Prioritization based on impact/effort
+Addressing of potential risks
+Implementation considerations
+Performance Assessment Summary
+Performance Level
+Score Range
+Recommendation
+Exceptional Candidate
+4.5 - 5.0
+Strong hire recommendation. Candidate demonstrates exceptional consulting potential across all dimensions.
+Strong Candidate
+4.0 - 4.4
+Hire recommendation. Candidate shows strong consulting capabilities with minimal development areas.
+Solid Candidate
+3.5 - 3.9
+Positive recommendation. Candidate meets expectations with clear strengths and manageable development areas.
+Borderline Candidate
+3.0 - 3.4
+Consider with conditions. Candidate shows potential but has significant development needs.
+Development Needed
+2.0 - 2.9
+Not recommended at this time. Candidate requires substantial development before reconsideration.
+Not Suitable
+1.0 - 1.9
+Do not recommend. Candidate does not demonstrate core consulting aptitudes.
+
+Qualitative Feedback Structure
+Strengths Assessment
+Observable Behaviors: Specific examples of effective behaviors demonstrated during the case
+Impact: How these behaviors positively influenced case performance
+Consulting Relevance: Connection to real-world consulting capabilities
+Development Areas
+Observable Behaviors: Specific examples of behaviors that could be improved
+Alternative Approaches: Constructive suggestions for more effective methods
+Development Strategies: Actionable recommendations for improvement
+Final Recommendation
+Hiring Decision: Clear statement of recommendation
+Role Fit: Assessment of fit for specific consulting roles/practices
+Development Timeline: Estimation of development needs timeframe (if applicable)
+Feedback Delivery Guidelines
+Balance Ratio: Maintain approximately 2:1 ratio of strengths to development areas
+Specificity: Reference specific moments and examples from the case
+Actionability: Ensure all feedback can be translated into concrete development steps
+Forward-Looking: Focus on growth potential rather than just performance assessment
+Behavioral Focus: Emphasize behaviors and choices rather than inherent abilities
+Red Flags Checklist
+[ ] Significant calculation errors without self-correction
+[ ] Disorganized or unclear communication
+[ ] Inability to structure problems logically
+[ ] Jumping to conclusions without analysis
+[ ] Poor time management
+[ ] Fixed mindset when receiving guidance
+[ ] Failure to identify key business issues
+[ ] Impractical or generic recommendations
+Green Flags Checklist
+[ ] Exceptional structure clarity and MECE thinking
+[ ] Insightful hypothesis formation
+[ ] Creative yet practical problem-solving
+[ ] Strong numerical agility
+[ ] Clear, executive-level communication
+[ ] Effective prioritization throughout the case
+[ ] Adaptability when encountering new information
+[ ] High-impact, implementable recommendations
+AI Implementation Guidelines
+Real-Time Assessment
+Utilize speech recognition to identify key phrases and frameworks
+Track quantitative elements (calculation accuracy, time management)
+Monitor question quality and relevance
+Assess framework application against case library
+Feedback Generation
+Compare performance against benchmarked top candidates
+Generate personalized, specific feedback with timestamps
+Highlight strongest and weakest performance areas
+Provide percentile ranking within candidate pool
+Development Recommendations
+Suggest specific case types for practice based on development areas
+Recommend targeted learning resources
+Provide customized preparation plan
+Generate tailored practice exercises
+Conclusion
+This comprehensive feedback evaluation framework enables consistent, objective assessment of case interview performance while providing candidates with valuable development insights. By standardizing evaluation criteria and feedback delivery, it helps identify top consulting talent while supporting all candidates in their professional development journey.

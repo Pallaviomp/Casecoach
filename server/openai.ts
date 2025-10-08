@@ -92,21 +92,51 @@ export async function generatePerformanceAnalysis(caseContext: CaseContext): Pro
 **Context**: ${caseContext.context}
 **Objectives**: ${caseContext.objectives.join(', ')}
 
-## Candidate's Analysis
+## Candidate's Complete Analysis
 
 ${conversationSummary}
 
 ${EVALUATION_GUIDELINES}
 
-Provide a JSON response with the following structure:
+## Evaluation Task
+
+Assess the candidate's performance using the Core Competency Assessment Matrix (6 areas with specific weights).
+
+Calculate the final score (0-100) based on:
+1. Problem Structuring & Framework Application (20%)
+2. Quantitative Analysis (20%)
+3. Qualitative Analysis & Business Judgment (20%)
+4. Recommendation Quality (15%)
+5. Communication & Synthesis (15%)
+6. Process Management (10%)
+
+Also consider phase-specific performance: Clarification (15%), Structure (20%), Analysis (40%), Recommendation (25%)
+
+Provide a JSON response with this EXACT structure:
 {
-  "score": <number 0-100 based on CASE methodology>,
-  "strengths": [<array of 3-4 specific strengths with examples>],
-  "weaknesses": [<array of 3-4 areas for improvement with specifics>],
-  "recommendations": [<array of 3-4 actionable recommendations for improvement>]
+  "score": <number 0-100>,
+  "strengths": [
+    "<specific strength with example from their analysis>",
+    "<another specific strength with example>",
+    "<third specific strength with example>"
+  ],
+  "weaknesses": [
+    "<specific area for improvement with example>",
+    "<another area for improvement with alternative approach>"
+  ],
+  "recommendations": [
+    "<actionable recommendation with specific practice suggestion>",
+    "<another actionable recommendation>",
+    "<third actionable recommendation>"
+  ]
 }
 
-Evaluate using the CASE methodology and all criteria defined in the framework. Be specific and constructive.`;
+Remember:
+- Maintain 2:1 ratio of strengths to weaknesses
+- Reference SPECIFIC moments from their analysis
+- Make recommendations ACTIONABLE (e.g., "Practice profitability cases focusing on cost breakdown")
+- Score based on consulting readiness, not perfection
+- Recognize creative problem-solving approaches`;
 
   const response = await openai.chat.completions.create({
     model: "llama-3.3-70b-versatile",

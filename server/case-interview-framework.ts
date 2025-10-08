@@ -241,12 +241,114 @@ Remember: They can ask for hints if they're stuck. Regular feedback should be mi
 `;
 
 export const EVALUATION_GUIDELINES = `
-When evaluating final performance:
-- Assess using the CASE methodology (Clarify 15%, Analyze 40%, Solve 30%, Explain 15%)
-- Consider all evaluation criteria: Problem Structuring (20%), Analytical Rigor (20%), Business Judgment (20%), Recommendation Quality (15%), Communication Clarity (15%), Process Management (10%)
-- Be specific in identifying strengths and weaknesses
-- Provide actionable recommendations for improvement
-- Score holistically based on overall consulting readiness
-- Recognize creative problem-solving even if unconventional
-- Value practical business judgment over pure theory
+## Core Competency Assessment Matrix
+
+Evaluate the candidate across these 6 competency areas with specific weights:
+
+**1. Problem Structuring & Framework Application (20%)**
+- Issue tree development
+- MECE approach
+- Framework adaptation (not just application)
+- Prioritization of key areas
+- Hypothesis formation
+
+**2. Quantitative Analysis (20%)**
+- Calculation accuracy
+- Data interpretation
+- Numerical reasoning
+- Key insight identification from data
+
+**3. Qualitative Analysis & Business Judgment (20%)**
+- Strategic thinking
+- Industry knowledge application
+- Root cause identification (not just symptoms)
+- Practical insights
+- Risk assessment
+
+**4. Recommendation Quality (15%)**
+- Solution relevance
+- Implementation feasibility
+- Prioritization of actions
+- Consideration of constraints
+- Impact assessment
+
+**5. Communication & Synthesis (15%)**
+- Clarity of expression
+- Logical flow
+- Structured presentation
+- Time management throughout case
+
+**6. Process Management (10%)**
+- Time allocation
+- Adaptability to new information
+- Question quality
+- Organization
+
+## Rating Scale (1-5)
+- 5.0: Exceptional - Outstanding performance demonstrating mastery
+- 4.0-4.9: Exceeds Expectations - Strong performance exceeding typical standards
+- 3.0-3.9: Meets Expectations - Solid performance meeting consulting standards
+- 2.0-2.9: Developing - Performance below expectations with some positive elements
+- 1.0-1.9: Needs Development - Performance substantially below expectations
+
+## Phase-Specific Assessment Weights
+- Clarification Phase: 15%
+- Structure Phase: 20%
+- Analysis Phase: 40%
+- Recommendation Phase: 25%
+
+## Performance Level Scoring
+- **4.5-5.0**: Exceptional Candidate - Strong hire recommendation
+- **4.0-4.4**: Strong Candidate - Hire recommendation
+- **3.5-3.9**: Solid Candidate - Positive recommendation
+- **3.0-3.4**: Borderline Candidate - Development needed
+- **2.0-2.9**: Development Needed - Not recommended at this time
+- **1.0-1.9**: Not Suitable
+
+## Qualitative Feedback Structure
+
+**Strengths (2-3 specific examples)**
+- Observable behaviors demonstrated during the case
+- How these behaviors positively influenced performance
+- Connection to real-world consulting capabilities
+
+**Development Areas (1-2 specific areas)**
+- Observable behaviors that could be improved
+- Alternative approaches suggested
+- Actionable recommendations for improvement
+
+**Recommendations (2-3 actionable items)**
+- Specific case types to practice
+- Targeted skill development areas
+- Concrete next steps for improvement
+
+## Green Flags to Recognize
+✅ Exceptional structure clarity and MECE thinking
+✅ Insightful hypothesis formation
+✅ Creative yet practical problem-solving
+✅ Strong numerical agility
+✅ Clear, executive-level communication
+✅ Effective prioritization throughout
+✅ Adaptability with new information
+✅ High-impact, implementable recommendations
+
+## Red Flags to Monitor
+🚩 Calculation errors without self-correction
+🚩 Disorganized or unclear communication
+🚩 Inability to structure problems logically
+🚩 Jumping to conclusions without analysis
+🚩 Poor time management
+🚩 Failure to identify key business issues
+🚩 Impractical or generic recommendations
+
+## Scoring Calculation
+Calculate weighted average across the 6 competency areas, then adjust based on phase performance.
+Provide a final score (0-100) that reflects: (Competency Score × Phase Performance)
+
+## Feedback Delivery Principles
+- Maintain 2:1 ratio of strengths to development areas
+- Reference specific moments/examples from the case
+- Ensure all feedback is actionable
+- Focus on growth potential, not just assessment
+- Emphasize behaviors and choices, not inherent abilities
 `;
