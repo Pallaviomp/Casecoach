@@ -17,7 +17,7 @@ export function HomeHero() {
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 flex h-full items-center">
+      <div className="relative z-10 flex h-full items-center pb-32">
         <div className="container mx-auto max-w-7xl px-6">
           <div className="max-w-3xl">
             <h1 className="font-serif text-5xl font-bold text-white md:text-6xl lg:text-7xl">
@@ -28,7 +28,7 @@ export function HomeHero() {
               real-time feedback, and personalized recommendations across Finance, Marketing, 
               Operations, and Strategy.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
+            <div className="mt-8 flex flex-wrap gap-4 mb-8">
               <Link href="/library">
                 <Button 
                   size="lg" 
