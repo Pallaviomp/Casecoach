@@ -22,6 +22,7 @@ export default function CaseSolver() {
   const [input, setInput] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
+  const [isCompleting, setIsCompleting] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
@@ -153,15 +154,18 @@ export default function CaseSolver() {
 
   const completeSessionMutation = useMutation({
     mutationFn: async () => {
+      setIsCompleting(true);
       const response = await apiRequest("POST", "/api/sessions/complete", { sessionId });
       return response.json();
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
       const completedSessionId = data.sessionId || sessionId;
-      setLocation(`/results/${completedSessionId}`);
+      // Navigate to results page
+      window.location.href = `/results/${completedSessionId}`;
     },
     onError: (error: Error) => {
+      setIsCompleting(false);
       toast({
         title: "Error",
         description: "Failed to complete case. Please try again.",
@@ -171,10 +175,10 @@ export default function CaseSolver() {
   });
 
   useEffect(() => {
-    if (caseId && !sessionId && isAuthenticated) {
+    if (caseId && !sessionId && isAuthenticated && !isCompleting) {
       startSessionMutation.mutate();
     }
-  }, [caseId, isAuthenticated]);
+  }, [caseId, isAuthenticated, isCompleting]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
