@@ -185,6 +185,9 @@ export default function CaseSolver() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [session?.messages]);
 
+  const isCompleted = session?.status === "completed";
+  const messages = session?.messages || [];
+
   // Timer effect - updates every second
   useEffect(() => {
     if (!session?.startedAt || isCompleted) return;
@@ -225,9 +228,6 @@ export default function CaseSolver() {
       </div>
     );
   }
-
-  const isCompleted = session?.status === "completed";
-  const messages = session?.messages || [];
 
   return (
     <div className="min-h-screen bg-background">
@@ -327,7 +327,7 @@ export default function CaseSolver() {
                     <h3 className="font-serif text-lg font-bold text-foreground">AI Assistant</h3>
                     <p className="text-xs text-muted-foreground">Get hints and feedback in real-time</p>
                   </div>
-                  {session && !isCompleted && (
+                  {session?.startedAt && !isCompleted && (
                     <div className="flex items-center gap-2 rounded-md bg-primary/10 px-3 py-1.5" data-testid="timer-display">
                       <Clock className="h-4 w-4 text-primary" />
                       <span className="font-mono text-sm font-semibold text-primary">

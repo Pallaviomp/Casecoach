@@ -147,18 +147,31 @@ WEAKNESSES should say: "**Quantitative Analysis**: Said 'That's significant' reg
 
 RECOMMENDATIONS should say: "**Practice profitability cases** focusing on cost breakdown and quantitative impact analysis to strengthen numerical agility"
 
-CRITICAL EVALUATION RULES:
-- BE BRUTALLY HONEST: If they only wrote 2 words or one sentence, give them 15-30% score
-- ONLY credit what they ACTUALLY did - don't fabricate strengths
-- Quote their EXACT words when possible (e.g., "Said 'inventory management' without elaboration")
-- Minimal effort deserves minimal scores:
-  * 2 words = 15-25% (Problem Structuring 1.0/5, Analysis 1.0/5, etc.)
-  * One sentence = 25-35%
-  * No structure/framework = Problem Structuring 1.0/5
-  * No calculations = Quantitative Analysis 1.0/5
-- Show the "→" alternative for improvements
-- Include "Practice needed:" for each weakness
-- Calculate weighted score honestly across all 6 competencies`;
+CRITICAL EVALUATION RULES - FOLLOW STRICTLY:
+
+**SCORING HONESTY CHECK:**
+1. Count user messages (excluding system messages)
+2. If 3 or fewer messages total → MAX SCORE is 35%
+3. If messages are 1-2 sentences each → MAX SCORE is 40%
+4. No framework mentioned → Problem Structuring = 1.0/5
+5. No numbers/calculations → Quantitative Analysis = 1.0/5
+6. Generic statements only → Business Judgment = 1.5/5
+
+**BEFORE giving ANY score above 60%, verify:**
+- Did they provide a MECE framework? (No = Problem Structuring ≤ 2.0/5)
+- Did they do actual calculations? (No = Quantitative Analysis ≤ 1.5/5)
+- Did they give specific recommendations? (No = Recommendations ≤ 2.0/5)
+- Was analysis 3+ paragraphs? (No = MAX SCORE 50%)
+
+**QUOTE THEIR EXACT WORDS:**
+- "Said '[exact quote]' without providing structure"
+- "Mentioned '[exact quote]' but didn't elaborate or calculate"
+
+**DO NOT:**
+- Give credit for things they didn't say
+- Praise "excellent understanding" if they wrote 2 sentences
+- Score above 3.0/5 in ANY area without concrete evidence
+- Use words like "excellent", "strong", "good" for minimal effort`;
 
   const response = await openai.chat.completions.create({
     model: "llama-3.3-70b-versatile",

@@ -68,7 +68,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const session = await storage.createSession({
         userId,
         caseId,
-        startedAt: new Date().toISOString(),
+        startedAt: null,
         completedAt: null,
         status: "in_progress",
         messages: [
@@ -236,10 +236,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Case not found" });
       }
 
-      // Calculate time spent
-      const startTime = new Date(session.startedAt).getTime();
-      const endTime = new Date().getTime();
-      const timeSpent = Math.floor((endTime - startTime) / 60000); // minutes
+      // Calculate time spent (if timer was started)
+      let timeSpent = 0;
+      if (session.startedAt) {
+        const startTime = new Date(session.startedAt).getTime();
+        const endTime = new Date().getTime();
+        timeSpent = Math.floor((endTime - startTime) / 60000); // minutes
+      }
 
       // Generate performance analysis
       const analysisResult = await generatePerformanceAnalysis({

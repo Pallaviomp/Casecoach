@@ -59,7 +59,7 @@ export const caseSessions = pgTable("case_sessions", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
   caseId: varchar("case_id").notNull().references(() => cases.id),
-  startedAt: text("started_at").notNull(),
+  startedAt: text("started_at"),
   completedAt: text("completed_at"),
   status: text("status").notNull(), // in_progress, completed
   messages: jsonb("messages").notNull().$type<Array<{
