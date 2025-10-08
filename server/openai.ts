@@ -116,27 +116,43 @@ Provide a JSON response with this EXACT structure:
 {
   "score": <number 0-100>,
   "strengths": [
-    "<specific strength with example from their analysis>",
-    "<another specific strength with example>",
-    "<third specific strength with example>"
+    "**[Competency Area]** (Score: X/5): What worked well with specific example. Quote what they said if possible.",
+    "**[Another Competency]** (Score: X/5): Another strength with specific reference to their analysis.",
+    "**[Third Competency]** (Score: X/5): Third strength with concrete example."
   ],
   "weaknesses": [
-    "<specific area for improvement with example>",
-    "<another area for improvement with alternative approach>"
+    "**[Competency Area]**: What they said/did → What they could have said/done better. Practice needed: [specific suggestion]",
+    "**[Another Area]**: Another improvement area with alternative approach. Practice needed: [specific suggestion]"
   ],
   "recommendations": [
-    "<actionable recommendation with specific practice suggestion>",
-    "<another actionable recommendation>",
-    "<third actionable recommendation>"
+    "**Practice Area**: Specific case types or skills to develop (e.g., 'Practice profitability cases focusing on cost breakdown and COGS analysis')",
+    "**Development Focus**: Another actionable recommendation with concrete next steps",
+    "**Skill Building**: Third recommendation targeting a specific capability gap"
   ]
 }
 
+## Scoring Examples:
+- Problem Structuring 4.5/5 → contributes 18/20 points (4.5 * 4 = 18)
+- Quantitative Analysis 4.0/5 → contributes 16/20 points
+- Business Judgment 4.0/5 → contributes 16/20 points
+- Recommendations 4.2/5 → contributes 12.6/15 points
+- Communication 4.0/5 → contributes 12/15 points
+- Process Management 3.8/5 → contributes 7.6/10 points
+Total: ~82/100 (Strong Candidate)
+
+## Feedback Style (Match the MediTech Example):
+STRENGTHS should say: "**Problem Structuring** (4.5/5): Excellent MECE framework with detailed issue tree. Clear visualization of profitability drivers."
+
+WEAKNESSES should say: "**Quantitative Analysis**: Said 'That's significant' regarding margin difference but didn't calculate impact → Could have said 'That's significant - a 20% margin difference means approximately $8M profit impact.' Practice needed: Develop back-of-envelope calculations."
+
+RECOMMENDATIONS should say: "**Practice profitability cases** focusing on cost breakdown and quantitative impact analysis to strengthen numerical agility"
+
 Remember:
-- Maintain 2:1 ratio of strengths to weaknesses
-- Reference SPECIFIC moments from their analysis
-- Make recommendations ACTIONABLE (e.g., "Practice profitability cases focusing on cost breakdown")
-- Score based on consulting readiness, not perfection
-- Recognize creative problem-solving approaches`;
+- Give specific scores out of 5 for each competency area
+- Quote what they actually said when possible
+- Show the "→" alternative phrasing for improvements
+- Include "Practice needed:" for each weakness
+- Calculate weighted score properly across all 6 competencies`;
 
   const response = await openai.chat.completions.create({
     model: "llama-3.3-70b-versatile",

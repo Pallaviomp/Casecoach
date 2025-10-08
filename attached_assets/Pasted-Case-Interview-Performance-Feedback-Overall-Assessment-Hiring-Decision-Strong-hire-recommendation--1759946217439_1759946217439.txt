@@ -1,0 +1,92 @@
+Case Interview Performance Feedback
+Overall Assessment
+Hiring Decision: Strong hire recommendation.
+The case interview simulation demonstrates a strong candidate performance with clear strengths in problem structuring, analysis, and recommendations. The candidate effectively addressed MediTech's profitability decline through a systematic approach.
+Evaluation Structure
+Core Competency Assessment
+Competency Area
+Score
+Question Asked
+Response Quality
+What Worked Well
+Areas for Improvement
+Problem Structuring & Framework Application
+4.5
+How would you approach this?
+Excellent
+Comprehensive MECE framework with detailed issue tree. Clear visualization of profitability drivers with appropriate branching.
+Areas to Improve: When presenting the framework, said "Let me break this down more specifically" but didn't state assumptions; could have said "Based on the assumption that both product mix and channel economics are key drivers, let me break this down..."<br>Practice Needed: Verbalize key assumptions when presenting frameworks
+Quantitative Analysis
+4
+Can you provide a breakdown of what's driving the higher COGS?
+Strong
+Quick identification of key profit drivers. Effective connection between product mix shift and margin decline.
+Areas to Improve: Said "That's significant" regarding margin difference but didn't calculate the impact; could have said "That's significant - a 20% margin difference means approximately $8M profit impact on the $40M of portable device sales"<br>Practice Needed: Develop "back of envelope" calculations for key drivers
+Qualitative Analysis & Business Judgment
+4
+Has the market for diagnostic equipment changed? Are competitors facing similar challenges?
+Strong
+Good strategic thinking about industry context. Appropriate consideration of competitive benchmarking.
+Areas to Improve: Asked about market and competition but not about organizational needs; could have asked "What new capabilities or organizational changes were needed to support the direct online channel?"<br>Practice Needed: Include talent and structure analysis in business model shifts
+Recommendation Quality
+4.2
+[Not explicitly asked]
+Excellent
+Well-categorized, specific recommendations directly tied to identified issues. Clear expected outcomes with timeline.
+Areas to Improve: Stated "These initiatives should help restore margins" without sequencing; could have said "We recommend first optimizing manufacturing processes as this has the quickest impact, then developing alternative suppliers in parallel with revenue enhancement initiatives"<br>Practice Needed: Develop implementation roadmaps with resource requirements
+Communication & Synthesis
+4
+[Throughout case]
+Strong
+Logical flow of analysis. Clear summarization of findings before recommendations. Good visual organization.
+Areas to Improve: Detailed explanation of profitability framework was somewhat lengthy; could have summarized as "I'll examine three key areas: revenue drivers including pricing and mix, cost structure focusing on COGS, and operational inefficiencies"<br>Practice Needed: Practice key message delivery in top-down format
+Process Management
+3.8
+[Throughout case]
+Good
+Effective time allocation across phases. Good clarifying questions at the beginning.
+Areas to Improve: Did not explicitly refer back to initial framework during analysis; could have said "Returning to our framework, we've identified that the product mix shift is a key revenue driver, now let's examine the cost structure"<br>Practice Needed: Develop technique to track progress through framework
+
+
+Phase-Specific Assessment
+Phase
+Score
+Question Asked
+Response Quality
+What Worked Well
+Areas for Improvement
+Clarification Phase
+4
+Has MediTech made any significant changes? Has the overall market changed?
+Strong
+Targeted questions addressing business changes, market conditions, and new channels.
+Areas to Improve: Asked about market and competition but not strategic goals; could have asked "What were MediTech's strategic objectives for introducing the new product line and direct channel?"<br>Practice Needed: Develop strategic intent clarification questions
+Structure Phase
+4.5
+Does this structure seem appropriate?
+Excellent
+Well-organized issue tree with appropriate branching. Strong visualization of the framework.
+Areas to Improve: Presented all branches without prioritization; could have said "Given that costs have grown faster than revenue, I suggest we first focus on analyzing the cost structure, particularly COGS"<br>Practice Needed: Practice explicit prioritization based on impact
+Analysis Phase
+4
+Can you share information about how costs have changed?
+Strong
+Relevant data requests. Good insight generation connecting product mix to margin decline.
+Areas to Improve: Asked about supplier costs but not manufacturing process details; could have asked "What specific inefficiencies exist in the manufacturing process for portable devices and what is causing the quality control issues?"<br>Practice Needed: Develop deeper operational diagnostic questions
+Recommendation Phase
+4.2
+[Not explicitly asked]
+Excellent
+Clear categorization with specific action items. Good connection between recommendations and findings.
+Areas to Improve: Did not address potential implementation challenges; could have added "A key risk in supplier diversification is maintaining quality standards, which we would mitigate through rigorous qualification processes"<br>Practice Needed: Incorporate risk mitigation into recommendations
+
+Summary & Recommendations
+The candidate demonstrated strong consulting skills across all core competencies, particularly excelling in problem structuring and recommendation development. With an overall score of 4.1, they fall into the "Strong Candidate" category with a clear hiring recommendation. The candidate's methodical approach to analyzing MediTech's profitability issues and their ability to develop targeted, actionable recommendations indicate strong potential for success in consulting.
+Development Priorities
+Incorporate organizational capability assessment into business model change analyses
+Develop more detailed implementation planning with sequencing and resource requirements
+Strengthen quantitative impact analysis with explicit calculations
+Practice framework tracking and prioritization throughout case analysis
+Enhance strategic questioning to better understand company objectives and operational details
+
+
