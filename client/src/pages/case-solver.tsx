@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Lightbulb, Send, CheckCircle, StickyNote, LogIn } from "lucide-react";
+import { Lightbulb, Send, CheckCircle, StickyNote, LogIn, Clock } from "lucide-react";
 import { Case, CaseSession } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useAuth } from "@/hooks/useAuth";
@@ -23,6 +23,7 @@ export default function CaseSolver() {
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [notes, setNotes] = useState("");
   const [isCompleting, setIsCompleting] = useState(false);
+  const [elapsedTime, setElapsedTime] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
@@ -184,6 +185,20 @@ export default function CaseSolver() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [session?.messages]);
 
+  // Timer effect - updates every second
+  useEffect(() => {
+    if (!session?.startedAt || isCompleted) return;
+
+    const interval = setInterval(() => {
+      const startTime = new Date(session.startedAt).getTime();
+      const now = new Date().getTime();
+      const elapsed = Math.floor((now - startTime) / 1000); // seconds
+      setElapsedTime(elapsed);
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [session?.startedAt, isCompleted]);
+
   const handleSend = () => {
     if (input.trim() && !sendMessageMutation.isPending) {
       sendMessageMutation.mutate(input);
@@ -307,8 +322,20 @@ export default function CaseSolver() {
           <div className="lg:col-span-1">
             <Card className="flex h-[600px] flex-col">
               <div className="border-b p-4">
-                <h3 className="font-serif text-lg font-bold text-foreground">AI Assistant</h3>
-                <p className="text-xs text-muted-foreground">Get hints and feedback in real-time</p>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="font-serif text-lg font-bold text-foreground">AI Assistant</h3>
+                    <p className="text-xs text-muted-foreground">Get hints and feedback in real-time</p>
+                  </div>
+                  {session && !isCompleted && (
+                    <div className="flex items-center gap-2 rounded-md bg-primary/10 px-3 py-1.5" data-testid="timer-display">
+                      <Clock className="h-4 w-4 text-primary" />
+                      <span className="font-mono text-sm font-semibold text-primary">
+                        {Math.floor(elapsedTime / 60)}:{String(elapsedTime % 60).padStart(2, '0')}
+                      </span>
+                    </div>
+                  )}
+                </div>
               </div>
 
               {/* Messages */}
