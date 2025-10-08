@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Home, BarChart3, LogIn, LogOut, User } from "lucide-react";
+import { BookOpen, Home, BarChart3, LogIn, LogOut, User, CheckCircle } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export function Navbar() {
@@ -43,16 +43,28 @@ export function Navbar() {
               </Button>
             </Link>
             {isAuthenticated && (
-              <Link href="/dashboard">
-                <Button 
-                  variant={location === "/dashboard" ? "default" : "ghost"}
-                  className="gap-2"
-                  data-testid="link-dashboard"
-                >
-                  <BarChart3 className="h-4 w-4" />
-                  <span className="hidden sm:inline">Dashboard</span>
-                </Button>
-              </Link>
+              <>
+                <Link href="/dashboard">
+                  <Button 
+                    variant={location === "/dashboard" ? "default" : "ghost"}
+                    className="gap-2"
+                    data-testid="link-dashboard"
+                  >
+                    <BarChart3 className="h-4 w-4" />
+                    <span className="hidden sm:inline">Dashboard</span>
+                  </Button>
+                </Link>
+                <Link href="/my-cases">
+                  <Button 
+                    variant={location === "/my-cases" ? "default" : "ghost"}
+                    className="gap-2"
+                    data-testid="link-my-cases"
+                  >
+                    <CheckCircle className="h-4 w-4" />
+                    <span className="hidden sm:inline">My Cases</span>
+                  </Button>
+                </Link>
+              </>
             )}
             
             <div className="ml-2 border-l pl-2">
