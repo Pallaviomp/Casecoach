@@ -37,20 +37,20 @@ export function HomeHowItWorks() {
 
         <div className="mt-16 grid gap-8 md:grid-cols-3">
           {steps.map((step, index) => (
-            <div key={index} className="relative" data-testid={`step-${index}`}>
-              <Card className="p-8 text-center hover-elevate transition-all duration-200">
+            <div key={index} className="relative h-full" data-testid={`step-${index}`}>
+              <Card className="h-full p-8 text-center hover-elevate transition-all duration-200 flex flex-col">
                 <div className="mb-4 flex justify-center">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary text-white">
                     <step.icon className="h-8 w-8" />
                   </div>
                 </div>
-                <div className="mb-2 font-serif text-sm font-bold text-secondary">
+                <div className="mb-2 font-serif text-sm font-bold text-primary">
                   STEP {step.number}
                 </div>
                 <h3 className="mb-3 font-serif text-xl font-bold text-foreground">
                   {step.title}
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground flex-1">
                   {step.description}
                 </p>
               </Card>
