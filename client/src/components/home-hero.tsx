@@ -58,19 +58,19 @@ export function HomeHero() {
         <div className="container mx-auto max-w-7xl px-6 py-6">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
             <div className="text-center" data-testid="stat-total-cases">
-              <div className="font-serif text-3xl font-bold text-primary">40+</div>
+              <div className="font-serif text-3xl font-bold text-foreground">40+</div>
               <div className="mt-1 text-sm text-muted-foreground">Business Cases</div>
             </div>
             <div className="text-center" data-testid="stat-departments">
-              <div className="font-serif text-3xl font-bold text-primary">4</div>
+              <div className="font-serif text-3xl font-bold text-foreground">4</div>
               <div className="mt-1 text-sm text-muted-foreground">Departments</div>
             </div>
             <div className="text-center" data-testid="stat-ai-powered">
-              <div className="font-serif text-3xl font-bold text-secondary">AI</div>
+              <div className="font-serif text-3xl font-bold text-foreground">AI</div>
               <div className="mt-1 text-sm text-muted-foreground">Powered Guidance</div>
             </div>
             <div className="text-center" data-testid="stat-industries">
-              <div className="font-serif text-3xl font-bold text-primary">12+</div>
+              <div className="font-serif text-3xl font-bold text-foreground">12+</div>
               <div className="mt-1 text-sm text-muted-foreground">Industries</div>
             </div>
           </div>
