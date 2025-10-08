@@ -33,7 +33,7 @@ export function HomeHowItWorks() {
     <section className="bg-card py-24">
       <div className="container mx-auto max-w-7xl px-6">
         <div className="text-center">
-          <h2 className="font-serif text-4xl font-bold text-foreground md:text-5xl">
+          <h2 className="text-4xl font-bold text-foreground md:text-5xl">
             How It Works
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
@@ -51,10 +51,10 @@ export function HomeHowItWorks() {
                     <div className={`absolute inset-0 rounded-full bg-gradient-to-br ${step.gradient} opacity-50 blur-xl`} />
                   </div>
                 </div>
-                <div className={`mb-3 font-serif text-xs font-bold tracking-wider bg-gradient-to-r ${step.gradient} bg-clip-text text-transparent`}>
+                <div className={`mb-3 text-xs font-bold tracking-wider bg-gradient-to-r ${step.gradient} bg-clip-text text-transparent`}>
                   STEP {step.number}
                 </div>
-                <h3 className="mb-4 font-serif text-2xl font-bold text-foreground">
+                <h3 className="mb-4 text-2xl font-bold text-foreground">
                   {step.title}
                 </h3>
                 <p className="text-sm leading-relaxed text-muted-foreground flex-1">

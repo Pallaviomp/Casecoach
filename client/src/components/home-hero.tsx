@@ -20,10 +20,10 @@ export function HomeHero() {
       <div className="relative z-10 flex h-full items-center pb-32 pt-16">
         <div className="container mx-auto max-w-7xl px-6">
           <div className="max-w-3xl">
-            <h1 className="font-serif text-5xl font-bold text-white md:text-6xl lg:text-7xl leading-tight">
+            <h1 className="text-5xl font-bold text-white md:text-6xl lg:text-7xl leading-tight">
               Master Business Cases with AI Guidance
             </h1>
-            <p className="mt-6 text-lg text-white/90 md:text-xl">
+            <p className="mt-6 text-lg text-white/90 md:text-xl leading-relaxed">
               Practice consulting interviews on-the-go with interactive case-solving simulations, 
               real-time feedback, and personalized recommendations across Finance, Marketing, 
               Operations, and Strategy.
@@ -57,19 +57,19 @@ export function HomeHero() {
         <div className="container mx-auto max-w-7xl px-6 py-6">
           <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
             <div className="text-center" data-testid="stat-total-cases">
-              <div className="font-serif text-3xl font-bold text-foreground">40+</div>
+              <div className="text-3xl font-bold text-foreground">40+</div>
               <div className="mt-1 text-sm text-muted-foreground">Business Cases</div>
             </div>
             <div className="text-center" data-testid="stat-departments">
-              <div className="font-serif text-3xl font-bold text-foreground">4</div>
+              <div className="text-3xl font-bold text-foreground">4</div>
               <div className="mt-1 text-sm text-muted-foreground">Departments</div>
             </div>
             <div className="text-center" data-testid="stat-ai-powered">
-              <div className="font-serif text-3xl font-bold text-foreground">AI</div>
+              <div className="text-3xl font-bold text-foreground">AI</div>
               <div className="mt-1 text-sm text-muted-foreground">Powered Guidance</div>
             </div>
             <div className="text-center" data-testid="stat-industries">
-              <div className="font-serif text-3xl font-bold text-foreground">12+</div>
+              <div className="text-3xl font-bold text-foreground">12+</div>
               <div className="mt-1 text-sm text-muted-foreground">Industries</div>
             </div>
           </div>

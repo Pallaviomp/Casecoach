@@ -37,7 +37,7 @@ export function HomeFeatures() {
     <section className="py-24">
       <div className="container mx-auto max-w-7xl px-6">
         <div className="text-center">
-          <h2 className="font-serif text-4xl font-bold text-foreground md:text-5xl">
+          <h2 className="text-4xl font-bold text-foreground md:text-5xl">
             Everything You Need to Excel
           </h2>
           <p className="mt-4 text-lg text-muted-foreground">
@@ -57,7 +57,7 @@ export function HomeFeatures() {
                 <div className={`flex h-14 w-14 items-center justify-center rounded-xl ${feature.iconBg} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
                   <feature.icon className="h-7 w-7" />
                 </div>
-                <h3 className="mt-6 font-serif text-xl font-bold text-foreground">
+                <h3 className="mt-6 text-xl font-bold text-foreground">
                   {feature.title}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
