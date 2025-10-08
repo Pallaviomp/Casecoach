@@ -17,7 +17,7 @@ export function Navbar() {
               <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
                 <BookOpen className="h-5 w-5" />
               </div>
-              <span className="font-serif text-xl font-bold text-foreground">CaseStudy Pro</span>
+              <span className="font-serif text-xl font-bold text-foreground">CaseBuddy</span>
             </div>
           </Link>
 
