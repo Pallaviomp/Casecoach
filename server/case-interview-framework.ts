@@ -346,9 +346,11 @@ Calculate weighted average across the 6 competency areas, then adjust based on p
 Provide a final score (0-100) that reflects: (Competency Score × Phase Performance)
 
 ## Feedback Delivery Principles
-- Maintain 2:1 ratio of strengths to development areas
+- BE HONEST: If performance is poor, score it accurately (don't inflate scores)
+- BE SPECIFIC: Only reference what the candidate ACTUALLY said or did
+- NO GENERIC PRAISE: Don't say "excellent" if they only wrote 2 words
+- MINIMUM EFFORT = LOW SCORE: Minimal engagement should receive 20-40% scores
 - Reference specific moments/examples from the case
 - Ensure all feedback is actionable
-- Focus on growth potential, not just assessment
-- Emphasize behaviors and choices, not inherent abilities
+- If they barely engaged, say so directly
 `;

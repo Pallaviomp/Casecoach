@@ -147,12 +147,18 @@ WEAKNESSES should say: "**Quantitative Analysis**: Said 'That's significant' reg
 
 RECOMMENDATIONS should say: "**Practice profitability cases** focusing on cost breakdown and quantitative impact analysis to strengthen numerical agility"
 
-Remember:
-- Give specific scores out of 5 for each competency area
-- Quote what they actually said when possible
-- Show the "→" alternative phrasing for improvements
+CRITICAL EVALUATION RULES:
+- BE BRUTALLY HONEST: If they only wrote 2 words or one sentence, give them 15-30% score
+- ONLY credit what they ACTUALLY did - don't fabricate strengths
+- Quote their EXACT words when possible (e.g., "Said 'inventory management' without elaboration")
+- Minimal effort deserves minimal scores:
+  * 2 words = 15-25% (Problem Structuring 1.0/5, Analysis 1.0/5, etc.)
+  * One sentence = 25-35%
+  * No structure/framework = Problem Structuring 1.0/5
+  * No calculations = Quantitative Analysis 1.0/5
+- Show the "→" alternative for improvements
 - Include "Practice needed:" for each weakness
-- Calculate weighted score properly across all 6 competencies`;
+- Calculate weighted score honestly across all 6 competencies`;
 
   const response = await openai.chat.completions.create({
     model: "llama-3.3-70b-versatile",
@@ -167,9 +173,9 @@ Remember:
   const result = JSON.parse(response.choices[0].message.content || '{}');
 
   return {
-    score: Math.max(0, Math.min(100, result.score || 70)),
-    strengths: result.strengths || ["Showed analytical thinking", "Considered multiple perspectives", "Used structured approach"],
-    weaknesses: result.weaknesses || ["Could dive deeper into financial analysis", "More quantitative support needed", "Framework application could be stronger"],
-    recommendations: result.recommendations || ["Practice more finance cases", "Review Porter's Five Forces", "Study market sizing techniques"],
+    score: Math.max(0, Math.min(100, result.score || 20)),
+    strengths: result.strengths || ["**Participation (1.0/5)**: Attempted the case exercise"],
+    weaknesses: result.weaknesses || ["**Problem Structuring (1.0/5)**: No structured framework or analysis provided. Practice needed: Learn MECE frameworks", "**Quantitative Analysis (1.0/5)**: No calculations or data analysis performed. Practice needed: Practice numerical reasoning"],
+    recommendations: result.recommendations || ["**Start with basics**: Study fundamental case frameworks (profitability, market entry, M&A)", "**Practice structure**: Work on breaking down problems using issue trees", "**Engage fully**: Provide detailed analysis rather than minimal responses"],
   };
 }
