@@ -1,17 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { Card } from "@/components/ui/card";
-import { BookOpen, Clock, TrendingUp, Award } from "lucide-react";
-import { UserProgress, CaseSession } from "@shared/schema";
+import { Button } from "@/components/ui/button";
+import { BookOpen, Clock, TrendingUp, Award, Sparkles } from "lucide-react";
+import { UserProgress, CaseSession, Case } from "@shared/schema";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { CaseCard } from "@/components/case-card";
+import { useLocation } from "wouter";
 
 type ProgressWithSessions = UserProgress & {
   completedSessions?: CaseSession[];
 };
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
+  
   const { data: progress, isLoading } = useQuery<ProgressWithSessions>({
     queryKey: ["/api/progress"],
+  });
+
+  const { data: allCases = [] } = useQuery<Case[]>({
+    queryKey: ["/api/cases"],
   });
 
   // Generate performance data from completed sessions
@@ -36,6 +45,12 @@ export default function Dashboard() {
       </div>
     );
   }
+
+  // Get featured cases (top 3 different from completed ones)
+  const completedCaseIds = new Set(progress?.completedSessions?.map(s => s.caseId) || []);
+  const featuredCases = allCases
+    .filter(c => !completedCaseIds.has(c.id))
+    .slice(0, 3);
 
   const stats = [
     {
@@ -73,6 +88,29 @@ export default function Dashboard() {
       <Navbar />
       
       <div className="container mx-auto max-w-7xl px-6 py-12">
+        {/* Hero CTA Section */}
+        <Card className="mb-8 bg-gradient-to-r from-primary/10 to-secondary/10 p-8">
+          <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
+            <div className="flex-1">
+              <h2 className="mb-2 font-serif text-3xl font-bold text-foreground">
+                Ready to Practice?
+              </h2>
+              <p className="text-lg text-muted-foreground">
+                Start solving business cases and improve your consulting skills
+              </p>
+            </div>
+            <Button 
+              size="lg"
+              onClick={() => setLocation('/library')}
+              data-testid="button-start-solving"
+              className="gap-2"
+            >
+              <Sparkles className="h-5 w-5" />
+              Start Solving Cases
+            </Button>
+          </div>
+        </Card>
+
         <div className="mb-8">
           <h1 className="mb-2 font-serif text-4xl font-bold text-foreground">Performance Dashboard</h1>
           <p className="text-lg text-muted-foreground">
@@ -133,7 +171,7 @@ export default function Dashboard() {
         </Card>
 
         {/* Department Performance */}
-        <Card className="p-6">
+        <Card className="mb-8 p-6">
           <h2 className="mb-6 font-serif text-2xl font-bold text-foreground">Department Performance</h2>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             {Object.entries(progress?.departmentStats || {}).map(([dept, count]) => (
@@ -145,6 +183,30 @@ export default function Dashboard() {
             ))}
           </div>
         </Card>
+
+        {/* Featured Cases */}
+        {featuredCases.length > 0 && (
+          <div>
+            <div className="mb-6 flex items-center justify-between">
+              <div>
+                <h2 className="font-serif text-2xl font-bold text-foreground">Recommended Cases</h2>
+                <p className="text-muted-foreground">Start with these curated cases</p>
+              </div>
+              <Button 
+                variant="outline" 
+                onClick={() => setLocation('/library')}
+                data-testid="button-view-all-cases"
+              >
+                View All Cases
+              </Button>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {featuredCases.map((caseItem) => (
+                <CaseCard key={caseItem.id} case={caseItem} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

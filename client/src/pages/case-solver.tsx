@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useRoute } from "wouter";
+import { useRoute, useLocation } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { ChatMessage } from "@/components/chat-message";
@@ -17,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 export default function CaseSolver() {
   const [, params] = useRoute("/case/:id");
   const caseId = params?.id;
+  const [, setLocation] = useLocation();
   
   const [input, setInput] = useState("");
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -156,12 +157,8 @@ export default function CaseSolver() {
       return response.json();
     },
     onSuccess: () => {
-      refetchSession();
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
-      toast({
-        title: "Case Completed!",
-        description: "Your performance has been evaluated.",
-      });
+      setLocation(`/results/${sessionId}`);
     },
     onError: (error: Error) => {
       toast({
@@ -181,6 +178,12 @@ export default function CaseSolver() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [session?.messages]);
+
+  useEffect(() => {
+    if (session?.status === "completed" && sessionId) {
+      setLocation(`/results/${sessionId}`);
+    }
+  }, [session?.status, sessionId]);
 
   const handleSend = () => {
     if (input.trim() && !sendMessageMutation.isPending) {
@@ -244,14 +247,10 @@ export default function CaseSolver() {
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Case Content */}
           <div className="lg:col-span-2">
-            {isCompleted && session.performance ? (
-              <PerformanceSummary {...session.performance} />
-            ) : (
-              <>
-                <Card className="mb-6 p-6">
-                  <h2 className="mb-3 font-serif text-xl font-bold text-foreground">Context</h2>
-                  <p className="text-sm leading-relaxed text-foreground">{caseData.context}</p>
-                </Card>
+            <Card className="mb-6 p-6">
+              <h2 className="mb-3 font-serif text-xl font-bold text-foreground">Context</h2>
+              <p className="text-sm leading-relaxed text-foreground">{caseData.context}</p>
+            </Card>
 
                 <Card className="mb-6 p-6">
                   <h2 className="mb-3 font-serif text-xl font-bold text-foreground">Objectives</h2>
@@ -303,8 +302,6 @@ export default function CaseSolver() {
                     />
                   </Card>
                 )}
-              </>
-            )}
           </div>
 
           {/* Chat Interface */}

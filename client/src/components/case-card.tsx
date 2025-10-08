@@ -2,12 +2,12 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Clock, BookOpen, Bookmark } from "lucide-react";
-import { Link } from "wouter";
 import { Case } from "@shared/schema";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useState } from "react";
+import { CasePreviewDialog } from "@/components/case-preview-dialog";
 
 import financeImg from "@assets/generated_images/Finance_trading_floor_charts_b652f38f.png";
 import marketingImg from "@assets/generated_images/Marketing_branding_creative_workspace_450883e5.png";
@@ -34,7 +34,7 @@ interface CaseCardProps {
 export function CaseCard({ case: caseData }: CaseCardProps) {
   const thumbnail = thumbnails[caseData.thumbnailCategory.toLowerCase()] || financeImg;
   const { isAuthenticated } = useAuth();
-  const [isBookmarked, setIsBookmarked] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const { data: bookmarks } = useQuery<any[]>({
     queryKey: ["/api/bookmarks"],
@@ -107,12 +107,20 @@ export function CaseCard({ case: caseData }: CaseCardProps) {
             {caseData.estimatedTime} min
           </div>
         </div>
-        <Link href={`/case/${caseData.id}`}>
-          <Button className="w-full" data-testid={`button-start-case-${caseData.id}`}>
-            Start Case
-          </Button>
-        </Link>
+        <Button 
+          className="w-full" 
+          onClick={() => setPreviewOpen(true)}
+          data-testid={`button-start-case-${caseData.id}`}
+        >
+          View Case
+        </Button>
       </div>
+
+      <CasePreviewDialog 
+        case={caseData} 
+        open={previewOpen} 
+        onOpenChange={setPreviewOpen} 
+      />
     </Card>
   );
 }

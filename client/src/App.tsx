@@ -7,6 +7,7 @@ import Home from "@/pages/home";
 import Library from "@/pages/library";
 import CaseSolver from "@/pages/case-solver";
 import Dashboard from "@/pages/dashboard";
+import Results from "@/pages/results";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/library" component={Library} />
       <Route path="/case/:id" component={CaseSolver} />
       <Route path="/dashboard" component={Dashboard} />
+      <Route path="/results/:sessionId" component={Results} />
       <Route component={NotFound} />
     </Switch>
   );
