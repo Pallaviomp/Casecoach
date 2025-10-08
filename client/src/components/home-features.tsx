@@ -5,22 +5,30 @@ const features = [
   {
     icon: BookOpen,
     title: "Comprehensive Library",
-    description: "Access 40+ business cases across Finance, Marketing, Operations, and Strategy with diverse industry scenarios."
+    description: "Access 40+ business cases across Finance, Marketing, Operations, and Strategy with diverse industry scenarios.",
+    gradient: "from-primary to-primary/80",
+    iconBg: "bg-gradient-to-br from-primary to-primary/70"
   },
   {
     icon: MessageSquare,
     title: "AI-Powered Guidance",
-    description: "Get real-time hints and feedback during case solving that mimics real consulting interview experiences."
+    description: "Get real-time hints and feedback during case solving that mimics real consulting interview experiences.",
+    gradient: "from-blue-500 to-blue-600",
+    iconBg: "bg-gradient-to-br from-blue-500 to-blue-600"
   },
   {
     icon: LineChart,
     title: "Performance Analytics",
-    description: "Track your progress with detailed performance analysis, identifying strengths and areas for improvement."
+    description: "Track your progress with detailed performance analysis, identifying strengths and areas for improvement.",
+    gradient: "from-purple-500 to-purple-600",
+    iconBg: "bg-gradient-to-br from-purple-500 to-purple-600"
   },
   {
     icon: Target,
     title: "Personalized Learning",
-    description: "Receive tailored study recommendations based on your performance to accelerate skill development."
+    description: "Receive tailored study recommendations based on your performance to accelerate skill development.",
+    gradient: "from-amber-500 to-amber-600",
+    iconBg: "bg-gradient-to-br from-amber-500 to-amber-600"
   }
 ];
 
@@ -41,18 +49,21 @@ export function HomeFeatures() {
           {features.map((feature, index) => (
             <Card 
               key={index} 
-              className="p-6 hover-elevate transition-all duration-200"
+              className="group relative overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2"
               data-testid={`feature-card-${index}`}
             >
-              <div className="flex h-12 w-12 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                <feature.icon className="h-6 w-6" />
+              <div className={`absolute top-0 right-0 w-32 h-32 bg-gradient-to-br ${feature.gradient} opacity-10 rounded-full -mr-16 -mt-16`} />
+              <div className="relative p-6">
+                <div className={`flex h-14 w-14 items-center justify-center rounded-xl ${feature.iconBg} text-white shadow-lg group-hover:scale-110 transition-transform duration-300`}>
+                  <feature.icon className="h-7 w-7" />
+                </div>
+                <h3 className="mt-6 font-serif text-xl font-bold text-foreground">
+                  {feature.title}
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  {feature.description}
+                </p>
               </div>
-              <h3 className="mt-4 font-serif text-xl font-bold text-foreground">
-                {feature.title}
-              </h3>
-              <p className="mt-2 text-sm text-muted-foreground">
-                {feature.description}
-              </p>
             </Card>
           ))}
         </div>
