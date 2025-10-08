@@ -13,7 +13,7 @@ export function HomeHero() {
           alt="MBA students collaborating" 
           className="h-full w-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1B8B4D] to-[#1B8B4D]/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black to-black/80" />
       </div>
 
       {/* Hero Content */}
@@ -32,7 +32,7 @@ export function HomeHero() {
               <Link href="/library">
                 <Button 
                   size="lg" 
-                  className="bg-secondary text-secondary-foreground hover-elevate active-elevate-2"
+                  className="bg-primary text-white hover-elevate active-elevate-2"
                   data-testid="button-browse-cases"
                 >
                   Browse Cases
@@ -41,8 +41,7 @@ export function HomeHero() {
               <Link href="/library">
                 <Button 
                   size="lg" 
-                  variant="outline" 
-                  className="border-white/30 bg-white/10 text-white backdrop-blur-sm hover-elevate active-elevate-2"
+                  className="bg-primary text-white hover-elevate active-elevate-2"
                   data-testid="button-get-started"
                 >
                   Get Started
