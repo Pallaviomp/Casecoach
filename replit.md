@@ -110,13 +110,12 @@ An interactive MBA case study platform with AI-powered consulting interview simu
 
 ## Key User Journeys
 
-### 1. Landing & Dashboard (Authenticated Users)
-**Authenticated users** are immediately shown their dashboard on the home page with:
-- Performance metrics (cases completed, average score, total time, current streak)
-- Performance trend chart with historical data
-- Department-wise performance breakdown
-- Recommended cases to solve next
+### 1. Landing & Home (Authenticated Users)
+**Authenticated users** see a focused home page with:
 - Quick CTA to start solving cases
+- Performance metrics (cases completed, average score, total time, current streak)
+- Personalized AI feedback with overall insight and next steps
+- "How This Application Works" section explaining the 3-step process
 
 **Non-authenticated users** see the marketing landing page with:
 - Hero section with product overview
@@ -131,7 +130,7 @@ Library → Filter by department/difficulty → Search cases → View case detai
 Library → Start Case → Read context/objectives → Interact with AI → Request hints → Take notes → Complete case → View performance summary
 
 ### 4. Tracking Progress
-Dashboard (or Home when logged in) → View stats → See department performance → Review progress chart → Get personalized recommendations
+Home (overview) → Dashboard (detailed analytics) → View performance trends → Review department performance → Explore recommended cases
 
 ## Design Guidelines
 All UI implementations follow `design_guidelines.md`:
@@ -175,15 +174,16 @@ The platform uses OpenAI GPT-5 for:
 ## Recent Changes
 
 ### 2025-10-09
-- **Home Page UX Enhancement** - Authenticated users now see their dashboard directly on the home page
-  - Immediate access to performance metrics, progress charts, and recommended cases upon login
-  - Non-authenticated users continue to see the marketing landing page
-  - Improves user engagement by showing relevant data first
+- **Page Structure Reorganization** - Separated home page from analytics dashboard
+  - **Home Page**: Shows stats grid, personalized feedback, and "How This Application Works" section
+  - **Dashboard Page**: Dedicated analytics page with performance trends, department breakdown, and recommended cases
+  - Better information architecture with clear separation of overview vs. deep-dive analytics
+  - Navbar includes Dashboard link for authenticated users
 
-- **Personalized Feedback Summary** - AI-powered feedback box on dashboard
-  - Analyzes all completed case sessions to identify recurring patterns
-  - Highlights key strengths and focus areas with actionable insights
-  - Provides personalized next steps for skill development
+- **Personalized Feedback Summary** - AI-powered feedback on home page
+  - Concise insights: overall progress summary + specific next step recommendation
+  - Analyzes completed case sessions to provide actionable guidance
+  - Simplified UI to reduce text-heavy content
   - Features robust error handling and validation for reliability
   - Optimized performance with batch data fetching
 
