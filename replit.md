@@ -97,6 +97,11 @@ An interactive MBA case study platform with AI-powered consulting interview simu
 - `POST /api/notes` - Create or update note (requires auth)
   - Body: `{ sessionId, content }`
 
+### Personalized Feedback (Protected)
+- `GET /api/feedback-summary` - Get AI-generated personalized feedback summary (requires auth)
+  - Returns: `{ overallInsight, keyStrengths[], focusAreas[], nextSteps }`
+  - Analyzes all completed sessions to identify patterns and provide actionable insights
+
 ## Environment Variables
 - `OPENAI_API_KEY` - OpenAI API key for AI-powered features (required)
 - `SESSION_SECRET` - Session secret for Express sessions
@@ -174,6 +179,13 @@ The platform uses OpenAI GPT-5 for:
   - Immediate access to performance metrics, progress charts, and recommended cases upon login
   - Non-authenticated users continue to see the marketing landing page
   - Improves user engagement by showing relevant data first
+
+- **Personalized Feedback Summary** - AI-powered feedback box on dashboard
+  - Analyzes all completed case sessions to identify recurring patterns
+  - Highlights key strengths and focus areas with actionable insights
+  - Provides personalized next steps for skill development
+  - Features robust error handling and validation for reliability
+  - Optimized performance with batch data fetching
 
 ### 2025-10-07
 
