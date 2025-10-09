@@ -270,14 +270,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
           conversationHistory: session.messages,
         });
       } catch (aiError: any) {
-        console.error("AI performance analysis failed, using fallback:", aiError.message);
-        // Fallback performance data when AI is unavailable
-        const userMessageCount = session.messages.filter(m => m.role === 'user').length;
+        console.error("AI performance analysis failed, using framework-based fallback:", aiError.message);
+        // Framework-based fallback using CASE methodology
+        const userMessages = session.messages.filter(m => m.role === 'user');
+        const messageCount = userMessages.length;
+        const conversationText = userMessages.map(m => m.content.toLowerCase()).join(' ');
+        
+        // Analyze based on framework presence and depth
+        const hasFramework = /framework|mece|profitability|revenue|cost|4p|3c|swot|porter|value chain/i.test(conversationText);
+        const hasNumbers = /\d+|percent|million|billion|calculate|analysis/i.test(conversationText);
+        const hasRecommendation = /recommend|suggest|should|propose|implement/i.test(conversationText);
+        const wordCount = conversationText.split(/\s+/).length;
+        
+        // Calculate competency scores (1-5 scale)
+        let structureScore = messageCount >= 3 && hasFramework ? 3.5 : (messageCount >= 3 ? 2.5 : 1.5);
+        let quantScore = hasNumbers ? 3.0 : 1.5;
+        let qualityScore = wordCount > 100 ? 3.0 : (wordCount > 50 ? 2.5 : 2.0);
+        let recoScore = hasRecommendation ? 3.0 : 2.0;
+        let commScore = messageCount >= 3 ? 3.0 : 2.5;
+        let processScore = messageCount >= 3 ? 3.0 : 2.0;
+        
+        // Calculate weighted score (out of 100)
+        const finalScore = Math.round(
+          (structureScore * 20) + (quantScore * 20) + (qualityScore * 20) + 
+          (recoScore * 15) + (commScore * 15) + (processScore * 10)
+        );
+        
+        // Generate framework-based feedback
+        const strengths = [];
+        const weaknesses = [];
+        const recommendations = [];
+        
+        if (hasFramework) {
+          strengths.push("**Problem Structuring** (3.5/5): Applied framework thinking to analyze the case");
+        } else if (messageCount >= 2) {
+          weaknesses.push("**Problem Structuring** (2.5/5): Missing structured framework (e.g., profitability tree, 4Ps) → Should have organized analysis using MECE principles. Practice: Learn fundamental frameworks");
+        } else {
+          weaknesses.push("**Problem Structuring** (1.5/5): Insufficient analysis depth. Only " + messageCount + " message(s) provided → Need 4-5+ thoughtful responses. Practice: Engage more deeply with cases");
+        }
+        
+        if (hasNumbers) {
+          strengths.push("**Quantitative Analysis** (3.0/5): Incorporated numerical thinking into analysis");
+        } else {
+          weaknesses.push("**Quantitative Analysis** (1.5/5): No calculations or data analysis performed → Should quantify impact: 'If revenue is $X, a Y% change = $Z impact'. Practice: Mental math daily");
+        }
+        
+        if (hasRecommendation) {
+          strengths.push("**Recommendations** (3.0/5): Provided actionable suggestions");
+        } else {
+          weaknesses.push("**Recommendations** (2.0/5): No clear recommendations provided → Should end with: 'I recommend [action] because [analysis shows]'. Practice: Always conclude with prioritized actions");
+        }
+        
+        if (wordCount < 50) {
+          weaknesses.push("**Communication** (" + commScore + "/5): Analysis too brief (" + wordCount + " words) → Need deeper exploration. Practice: Explain reasoning thoroughly");
+        }
+        
+        // Add recommendations
+        if (finalScore < 50) {
+          recommendations.push("**Start with basics**: Study fundamental frameworks (profitability, market entry, M&A) before attempting cases");
+          recommendations.push("**Increase engagement**: Aim for 5+ thoughtful messages per case, each building on previous analysis");
+        }
+        recommendations.push("**Practice " + caseData.department.toLowerCase() + " cases**: Focus on " + caseData.industry.toLowerCase() + " industry to build expertise");
+        if (!hasFramework) {
+          recommendations.push("**Framework mastery**: Practice applying MECE structures to break down complex problems systematically");
+        }
+        if (!hasNumbers) {
+          recommendations.push("**Quantitative skills**: Practice back-of-envelope calculations to quantify business impact");
+        }
+        
         analysisResult = {
-          score: Math.min(userMessageCount * 15, 65), // Basic score based on engagement
-          strengths: ["Completed the case exercise", "Engaged with the case content"],
-          weaknesses: ["Performance analysis unavailable - please try again later"],
-          recommendations: ["Continue practicing case analysis", "Try completing this case again for detailed feedback"],
+          score: Math.max(15, Math.min(finalScore, 75)), // Cap at 75 without AI
+          strengths: strengths.length > 0 ? strengths : ["**Participation** (2.0/5): Attempted the case exercise"],
+          weaknesses: weaknesses,
+          recommendations: recommendations,
         };
       }
 
