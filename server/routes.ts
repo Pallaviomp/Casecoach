@@ -282,13 +282,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const hasRecommendation = /recommend|suggest|should|propose|implement|advise|next step/i.test(conversationText);
         const wordCount = conversationText.split(/\s+/).length;
         
-        // Calculate competency scores (1-5 scale) - STRICT evaluation
-        let structureScore = 1.0;
-        let quantScore = 1.0;
-        let qualityScore = 1.0;
-        let recoScore = 1.0;
-        let commScore = 1.0;
-        let processScore = 1.0;
+        // Calculate competency scores (0-5 scale) - 0 means no performance
+        let structureScore = 0;
+        let quantScore = 0;
+        let qualityScore = 0;
+        let recoScore = 0;
+        let commScore = 0;
+        let processScore = 0;
         
         // Problem Structuring (20%) - Must have BOTH framework AND depth
         if (hasFramework && messageCount >= 5 && wordCount > 150) {
@@ -303,10 +303,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           structureScore = 2.3;
         } else if (messageCount >= 3) {
           structureScore = 1.8;
-        } else if (messageCount >= 2) {
-          structureScore = 1.3;
+        } else if (messageCount >= 2 && wordCount > 20) {
+          structureScore = 1.0;
+        } else if (messageCount >= 1 && wordCount > 5) {
+          structureScore = 0.5;
         } else {
-          structureScore = 1.0; // 1 message = very poor
+          structureScore = 0; // No meaningful effort
         }
         
         // Quantitative Analysis (20%) - Must show calculations
@@ -319,7 +321,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (hasNumbers) {
           quantScore = 2.5;
         } else {
-          quantScore = 1.0; // No numbers = fail
+          quantScore = 0; // No numbers = no quantitative analysis
         }
         
         // Qualitative/Business Judgment (20%) - Depth matters
@@ -332,11 +334,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (wordCount > 50) {
           qualityScore = 2.3;
         } else if (wordCount > 20) {
-          qualityScore = 1.8;
+          qualityScore = 1.5;
         } else if (wordCount > 10) {
-          qualityScore = 1.3;
+          qualityScore = 1.0;
+        } else if (wordCount > 5) {
+          qualityScore = 0.5;
         } else {
-          qualityScore = 1.0; // < 10 words = very poor
+          qualityScore = 0; // Essentially no analysis
         }
         
         // Recommendations (15%) - Must be substantive
@@ -347,9 +351,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (hasRecommendation && wordCount > 50) {
           recoScore = 3.0;
         } else if (hasRecommendation) {
-          recoScore = 2.3;
+          recoScore = 2.0;
         } else {
-          recoScore = 1.0; // No recommendations = fail
+          recoScore = 0; // No recommendations
         }
         
         // Communication (15%) - Both quantity and quality
@@ -365,10 +369,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
           commScore = 2.5;
         } else if (messageCount >= 2 && wordCount > 30) {
           commScore = 2.0;
-        } else if (messageCount >= 2) {
-          commScore = 1.5;
+        } else if (messageCount >= 2 && wordCount > 15) {
+          commScore = 1.0;
+        } else if (messageCount >= 1 && wordCount > 5) {
+          commScore = 0.5;
         } else {
-          commScore = 1.0; // 1 message = very poor
+          commScore = 0; // No meaningful communication
         }
         
         // Process Management (10%) - Engagement level
@@ -381,9 +387,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (messageCount >= 3) {
           processScore = 2.5;
         } else if (messageCount >= 2) {
-          processScore = 1.8;
+          processScore = 1.5;
+        } else if (messageCount >= 1) {
+          processScore = 0.5;
         } else {
-          processScore = 1.0; // 1 message = very poor
+          processScore = 0; // No engagement
         }
         
         // Calculate weighted score - FIXED: removed incorrect *100 multiplication
@@ -406,29 +414,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
           strengths.push(`**Problem Structuring** (${structureScore}/5): Applied framework thinking to analyze the case systematically`);
         } else if (structureScore >= 2.5) {
           weaknesses.push(`**Problem Structuring** (${structureScore}/5): Some structure present but missing formal frameworks (e.g., profitability tree, 4Ps, Porter's) → Should organize analysis using MECE principles. Practice: Master fundamental frameworks`);
+        } else if (structureScore >= 1.0) {
+          weaknesses.push(`**Problem Structuring** (${structureScore}/5): Minimal structure. Only ${messageCount} message(s) with no framework → Need 4-5+ responses using MECE thinking. Practice: Engage deeply with structured frameworks`);
         } else {
-          weaknesses.push(`**Problem Structuring** (${structureScore}/5): Insufficient structure and depth. Only ${messageCount} message(s) with no framework → Need 4-5+ responses using MECE thinking. Practice: Engage deeply with structured frameworks`);
+          weaknesses.push(`**Problem Structuring** (${structureScore}/5): No structured approach demonstrated → Must break down problems using frameworks (profitability tree, 4Ps, Porter's). Practice: Learn MECE principles`);
         }
         
         // Quantitative Analysis feedback
         if (quantScore >= 3.0) {
           strengths.push(`**Quantitative Analysis** (${quantScore}/5): Incorporated numerical thinking and data-driven analysis`);
+        } else if (quantScore > 0) {
+          weaknesses.push(`**Quantitative Analysis** (${quantScore}/5): Limited quantitative analysis → Need more calculations to support insights. Practice: Mental math drills daily`);
         } else {
-          weaknesses.push(`**Quantitative Analysis** (${quantScore}/5): No calculations or quantitative analysis → Should always quantify: 'If revenue is $X and costs are Y%, profit = $Z'. Practice: Mental math drills daily`);
+          weaknesses.push(`**Quantitative Analysis** (${quantScore}/5): No calculations or data analysis → Must quantify impact: 'If revenue is $X, a Y% change = $Z'. Practice: Mental math daily`);
         }
         
         // Qualitative/Business Judgment feedback
         if (qualityScore >= 3.0) {
           strengths.push(`**Business Judgment** (${qualityScore}/5): Demonstrated solid analytical thinking and insights`);
-        } else {
+        } else if (qualityScore >= 1.0) {
           weaknesses.push(`**Business Judgment** (${qualityScore}/5): Limited depth of analysis (${wordCount} words) → Need comprehensive exploration of business drivers. Practice: Think through root causes, not just symptoms`);
+        } else {
+          weaknesses.push(`**Business Judgment** (${qualityScore}/5): No meaningful analysis provided (${wordCount} words) → Must develop deep insights into business problems. Practice: Analyze root causes`);
         }
         
         // Recommendations feedback
         if (recoScore >= 3.0) {
           strengths.push(`**Recommendations** (${recoScore}/5): Provided actionable suggestions grounded in analysis`);
+        } else if (recoScore > 0) {
+          weaknesses.push(`**Recommendations** (${recoScore}/5): Weak recommendations → Must provide specific, prioritized actions with clear rationale. Practice: End with 'I recommend X because Y'`);
         } else {
-          weaknesses.push(`**Recommendations** (${recoScore}/5): Missing clear action plan → Always conclude with: 'Based on [analysis], I recommend [specific action] because [rationale]'. Practice: End every case with prioritized recommendations`);
+          weaknesses.push(`**Recommendations** (${recoScore}/5): No recommendations provided → Must conclude with clear action plan: 'Based on [analysis], I recommend [action] because [rationale]'`);
         }
         
         // Communication feedback
@@ -436,15 +452,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           strengths.push(`**Communication** (${commScore}/5): Clear, well-structured responses demonstrating effective synthesis`);
         } else if (commScore >= 3.0) {
           // Don't mention if already at decent level
-        } else {
+        } else if (commScore >= 1.0) {
           weaknesses.push(`**Communication** (${commScore}/5): Analysis too brief (${wordCount} words across ${messageCount} messages) → Need thorough explanations of reasoning. Practice: Articulate your thought process completely`);
+        } else {
+          weaknesses.push(`**Communication** (${commScore}/5): Essentially no communication (${wordCount} words, ${messageCount} message) → Must engage substantively with the case. Practice: Provide 5+ thoughtful responses`);
         }
         
         // Process Management feedback
         if (processScore >= 3.0) {
           strengths.push(`**Process Management** (${processScore}/5): Good engagement and case progression`);
-        } else {
+        } else if (processScore >= 1.0) {
           weaknesses.push(`**Process Management** (${processScore}/5): Limited engagement (${messageCount} messages) → Should have 5+ thoughtful exchanges. Practice: Drive the case forward systematically`);
+        } else {
+          weaknesses.push(`**Process Management** (${processScore}/5): No meaningful engagement → Must actively work through the case with multiple iterations. Practice: Treat this like a real interview`);
         }
         
         // Add recommendations based on performance
@@ -471,7 +491,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         analysisResult = {
           score: Math.min(finalScore, 75), // Cap at 75 without full AI analysis
           strengths: strengths.length > 0 ? strengths : [],
-          weaknesses: weaknesses.length > 0 ? weaknesses : ["**Overall Performance** (1.0/5): Minimal engagement with the case. No structured analysis, frameworks, or quantitative thinking demonstrated."],
+          weaknesses: weaknesses.length > 0 ? weaknesses : ["**Overall Performance** (0/5): No engagement with the case. Must provide structured analysis using frameworks and quantitative thinking."],
           recommendations: recommendations,
         };
       }
