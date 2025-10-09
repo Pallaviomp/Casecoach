@@ -470,8 +470,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         analysisResult = {
           score: Math.min(finalScore, 75), // Cap at 75 without full AI analysis
-          strengths: strengths.length > 0 ? strengths : [`**Participation** (${Math.max(structureScore, commScore)}/5): Attempted the case exercise`],
-          weaknesses: weaknesses,
+          strengths: strengths.length > 0 ? strengths : [],
+          weaknesses: weaknesses.length > 0 ? weaknesses : ["**Overall Performance** (1.0/5): Minimal engagement with the case. No structured analysis, frameworks, or quantitative thinking demonstrated."],
           recommendations: recommendations,
         };
       }
