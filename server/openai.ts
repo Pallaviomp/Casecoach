@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { z } from "zod";
 import { 
   CASE_INTERVIEW_FRAMEWORK, 
   HINT_GUIDELINES, 
@@ -201,4 +202,126 @@ CRITICAL EVALUATION RULES - BE BRUTALLY HONEST:
     weaknesses: result.weaknesses || ["**Problem Structuring (1.0/5)**: No structured framework or analysis provided. Practice needed: Learn MECE frameworks", "**Quantitative Analysis (1.0/5)**: No calculations or data analysis performed. Practice needed: Practice numerical reasoning"],
     recommendations: result.recommendations || ["**Start with basics**: Study fundamental case frameworks (profitability, market entry, M&A)", "**Practice structure**: Work on breaking down problems using issue trees", "**Engage fully**: Provide detailed analysis rather than minimal responses"],
   };
+}
+
+interface CompletedSessionFeedback {
+  caseTitle: string;
+  department: string;
+  score: number;
+  strengths: string[];
+  weaknesses: string[];
+  recommendations: string[];
+}
+
+// Schema for validating AI-generated summary
+const personalizedSummarySchema = z.object({
+  overallInsight: z.string(),
+  keyStrengths: z.array(z.string()),
+  focusAreas: z.array(z.string()),
+  nextSteps: z.string(),
+});
+
+export async function generatePersonalizedSummary(
+  completedSessions: CompletedSessionFeedback[]
+): Promise<{
+  overallInsight: string;
+  keyStrengths: string[];
+  focusAreas: string[];
+  nextSteps: string;
+}> {
+  // Fallback for users with no completed cases
+  if (completedSessions.length === 0) {
+    return {
+      overallInsight: "Start solving cases to get personalized feedback on your consulting skills!",
+      keyStrengths: [],
+      focusAreas: [],
+      nextSteps: "Browse the case library and start with an Easy difficulty case to build your foundation."
+    };
+  }
+
+  const averageScore = Math.round(
+    completedSessions.reduce((sum, s) => sum + s.score, 0) / completedSessions.length
+  );
+
+  const allStrengths = completedSessions.flatMap(s => s.strengths).join('\n');
+  const allWeaknesses = completedSessions.flatMap(s => s.weaknesses).join('\n');
+  const allRecommendations = completedSessions.flatMap(s => s.recommendations).join('\n');
+
+  const departmentCounts = completedSessions.reduce((acc, s) => {
+    acc[s.department] = (acc[s.department] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const systemPrompt = `You are an expert MBA career advisor analyzing a student's case interview performance across ${completedSessions.length} completed cases.
+
+## Student's Performance Data
+
+**Cases Completed**: ${completedSessions.length}
+**Average Score**: ${averageScore}/100
+**Department Distribution**: ${Object.entries(departmentCounts).map(([d, c]) => `${d}: ${c}`).join(', ')}
+
+**All Strengths Observed**:
+${allStrengths}
+
+**All Weaknesses Observed**:
+${allWeaknesses}
+
+**All Recommendations Given**:
+${allRecommendations}
+
+## Task
+
+Generate a personalized, encouraging feedback summary that:
+1. Identifies 2-3 recurring patterns in their strengths
+2. Identifies 2-3 key areas that need improvement (based on recurring weaknesses)
+3. Provides actionable next steps
+
+Be specific, motivating, and actionable. Use a warm, supportive tone while being honest about areas for improvement.
+
+Provide a JSON response with this EXACT structure:
+{
+  "overallInsight": "A concise 1-2 sentence summary of their overall performance journey so far",
+  "keyStrengths": [
+    "First recurring strength with specific competency area",
+    "Second recurring strength"
+  ],
+  "focusAreas": [
+    "First area needing improvement with specific action",
+    "Second area needing improvement"
+  ],
+  "nextSteps": "One clear, actionable recommendation for their next case or practice area"
+}`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "llama-3.3-70b-versatile",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: "Please generate my personalized feedback summary." }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 600,
+    });
+
+    const rawResult = JSON.parse(response.choices[0].message.content || '{}');
+    
+    // Validate and sanitize the AI response
+    const validatedResult = personalizedSummarySchema.parse({
+      overallInsight: rawResult.overallInsight || `You've completed ${completedSessions.length} cases with an average score of ${averageScore}%. Keep practicing to improve!`,
+      keyStrengths: Array.isArray(rawResult.keyStrengths) ? rawResult.keyStrengths : [],
+      focusAreas: Array.isArray(rawResult.focusAreas) ? rawResult.focusAreas : [],
+      nextSteps: rawResult.nextSteps || "Practice another case to build on your progress."
+    });
+
+    return validatedResult;
+  } catch (error) {
+    // Fallback summary if AI generation fails
+    console.error("Error generating personalized summary:", error);
+    return {
+      overallInsight: `You've completed ${completedSessions.length} cases with an average score of ${averageScore}%. Great progress!`,
+      keyStrengths: ["Consistent case practice and engagement"],
+      focusAreas: ["Continue refining your analytical skills"],
+      nextSteps: "Keep practicing to strengthen your consulting interview skills."
+    };
+  }
 }

@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { generateHint, generateFeedback, generatePerformanceAnalysis } from "./openai";
+import { generateHint, generateFeedback, generatePerformanceAnalysis, generatePersonalizedSummary } from "./openai";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
 
@@ -309,6 +309,57 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Get personalized feedback summary - protected
+  app.get("/api/feedback-summary", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      
+      // Get all completed sessions with their case details
+      const completedSessions = await storage.getCompletedSessions(userId);
+      
+      // Filter sessions that have performance data
+      const sessionsWithPerformance = completedSessions.filter(session => session.performance);
+      
+      if (sessionsWithPerformance.length === 0) {
+        // No completed cases - return encouraging message
+        const summary = await generatePersonalizedSummary([]);
+        return res.json(summary);
+      }
+      
+      // Get all unique case IDs and fetch cases in batch
+      const caseIds = Array.from(new Set(sessionsWithPerformance.map(s => s.caseId)));
+      const allCases = await storage.getAllCases();
+      const casesMap = new Map(allCases.map(c => [c.id, c]));
+      
+      // Map sessions with case data
+      const sessionsWithFeedback = sessionsWithPerformance.map((session) => {
+        const caseData = casesMap.get(session.caseId);
+        return {
+          caseTitle: caseData?.title || 'Unknown Case',
+          department: caseData?.department || 'Unknown',
+          score: session.performance!.score,
+          strengths: session.performance!.strengths,
+          weaknesses: session.performance!.weaknesses,
+          recommendations: session.performance!.recommendations,
+        };
+      });
+
+      // Generate personalized summary using AI
+      const summary = await generatePersonalizedSummary(sessionsWithFeedback);
+      
+      res.json(summary);
+    } catch (error: any) {
+      console.error("Error generating feedback summary:", error);
+      // Return fallback summary on error
+      res.json({
+        overallInsight: "We're working on generating your personalized feedback. Keep practicing!",
+        keyStrengths: [],
+        focusAreas: [],
+        nextSteps: "Continue solving cases to track your progress."
+      });
     }
   });
 
