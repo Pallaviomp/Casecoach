@@ -105,17 +105,28 @@ An interactive MBA case study platform with AI-powered consulting interview simu
 
 ## Key User Journeys
 
-### 1. Browsing Cases
-Home → Library → Filter by department/difficulty → Search cases → View case details
+### 1. Landing & Dashboard (Authenticated Users)
+**Authenticated users** are immediately shown their dashboard on the home page with:
+- Performance metrics (cases completed, average score, total time, current streak)
+- Performance trend chart with historical data
+- Department-wise performance breakdown
+- Recommended cases to solve next
+- Quick CTA to start solving cases
 
-### 2. Solving a Case
-Library → Start Case → Read context/objectives → Interact with AI → Request hints → Complete case → View performance summary
+**Non-authenticated users** see the marketing landing page with:
+- Hero section with product overview
+- Features showcase
+- How it works section
+- Call-to-action to browse case library
 
-### 3. Tracking Progress
-Dashboard → View stats (completed cases, avg score, time spent) → See department performance → Review progress chart
+### 2. Browsing Cases
+Library → Filter by department/difficulty → Search cases → View case details → Bookmark interesting cases
 
-### 4. Bookmarking & Note-Taking
-Library → Bookmark case → View "Bookmarked" tab → Start case → Take notes → Save notes → Notes persist on return
+### 3. Solving a Case
+Library → Start Case → Read context/objectives → Interact with AI → Request hints → Take notes → Complete case → View performance summary
+
+### 4. Tracking Progress
+Dashboard (or Home when logged in) → View stats → See department performance → Review progress chart → Get personalized recommendations
 
 ## Design Guidelines
 All UI implementations follow `design_guidelines.md`:
@@ -156,9 +167,17 @@ The platform uses OpenAI GPT-5 for:
 3. **Performance Analysis** - Evaluates overall performance with specific strengths/weaknesses
 4. **Personalized Recommendations** - Suggests relevant cases for skill development
 
-## Recent Changes (2025-10-07)
+## Recent Changes
 
-### ✅ Completed Features
+### 2025-10-09
+- **Home Page UX Enhancement** - Authenticated users now see their dashboard directly on the home page
+  - Immediate access to performance metrics, progress charts, and recommended cases upon login
+  - Non-authenticated users continue to see the marketing landing page
+  - Improves user engagement by showing relevant data first
+
+### 2025-10-07
+
+#### ✅ Completed Features
 1. **Database Migration** - Migrated from in-memory to PostgreSQL with complete schema (users, cases, sessions, progress, bookmarks, notes)
 2. **User Authentication** - Implemented Replit Auth with OIDC supporting Google, GitHub, and email login
    - Secure session management with httpOnly cookies
