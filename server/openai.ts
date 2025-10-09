@@ -263,7 +263,7 @@ export async function generatePersonalizedSummary(
 **Weaknesses**: ${allWeaknesses.slice(0, 200)}
 **Recommendations**: ${allRecommendations.slice(0, 200)}
 
-Generate SHORT, motivating feedback. Keep everything BRIEF:
+Generate SHORT, motivating feedback in JSON format. Keep everything BRIEF:
 
 {
   "overallInsight": "One sentence on their progress (max 15 words)",

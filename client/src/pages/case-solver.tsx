@@ -193,7 +193,7 @@ export default function CaseSolver() {
     if (!session?.startedAt || isCompleted) return;
 
     const interval = setInterval(() => {
-      const startTime = new Date(session.startedAt).getTime();
+      const startTime = new Date(session.startedAt!).getTime();
       const now = new Date().getTime();
       const elapsed = Math.floor((now - startTime) / 1000); // seconds
       setElapsedTime(elapsed);
