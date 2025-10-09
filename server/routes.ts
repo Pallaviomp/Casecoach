@@ -143,14 +143,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const updatedMessages = [...session.messages, userMessage];
 
-      // Generate AI feedback
-      const feedback = await generateFeedback({
-        title: caseData.title,
-        context: caseData.context,
-        objectives: caseData.objectives,
-        keyQuestions: caseData.keyQuestions,
-        conversationHistory: updatedMessages,
-      }, message);
+      // Generate AI feedback with fallback
+      let feedback: string;
+      try {
+        feedback = await generateFeedback({
+          title: caseData.title,
+          context: caseData.context,
+          objectives: caseData.objectives,
+          keyQuestions: caseData.keyQuestions,
+          conversationHistory: updatedMessages,
+        }, message);
+      } catch (aiError: any) {
+        console.error("AI feedback generation failed, using fallback:", aiError.message);
+        // Fallback response when AI is unavailable
+        feedback = "I understand your analysis. Please continue developing your thoughts and recommendations. Consider the case objectives and key questions to structure your approach.";
+      }
 
       const assistantMessage = {
         role: "assistant" as const,
@@ -190,13 +197,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Case not found" });
       }
 
-      const hint = await generateHint({
-        title: caseData.title,
-        context: caseData.context,
-        objectives: caseData.objectives,
-        keyQuestions: caseData.keyQuestions,
-        conversationHistory: session.messages,
-      });
+      // Generate hint with fallback
+      let hint: string;
+      try {
+        hint = await generateHint({
+          title: caseData.title,
+          context: caseData.context,
+          objectives: caseData.objectives,
+          keyQuestions: caseData.keyQuestions,
+          conversationHistory: session.messages,
+        });
+      } catch (aiError: any) {
+        console.error("AI hint generation failed, using fallback:", aiError.message);
+        // Fallback hint when AI is unavailable
+        hint = "💡 Consider breaking down the problem using a structured framework. Review the case objectives and identify the key drivers affecting the situation. What data or analysis would help you make a recommendation?";
+      }
 
       const hintMessage = {
         role: "assistant" as const,
@@ -244,14 +259,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timeSpent = Math.floor((endTime - startTime) / 60000); // minutes
       }
 
-      // Generate performance analysis
-      const analysisResult = await generatePerformanceAnalysis({
-        title: caseData.title,
-        context: caseData.context,
-        objectives: caseData.objectives,
-        keyQuestions: caseData.keyQuestions,
-        conversationHistory: session.messages,
-      });
+      // Generate performance analysis with fallback
+      let analysisResult;
+      try {
+        analysisResult = await generatePerformanceAnalysis({
+          title: caseData.title,
+          context: caseData.context,
+          objectives: caseData.objectives,
+          keyQuestions: caseData.keyQuestions,
+          conversationHistory: session.messages,
+        });
+      } catch (aiError: any) {
+        console.error("AI performance analysis failed, using fallback:", aiError.message);
+        // Fallback performance data when AI is unavailable
+        const userMessageCount = session.messages.filter(m => m.role === 'user').length;
+        analysisResult = {
+          score: Math.min(userMessageCount * 15, 65), // Basic score based on engagement
+          strengths: ["Completed the case exercise", "Engaged with the case content"],
+          weaknesses: ["Performance analysis unavailable - please try again later"],
+          recommendations: ["Continue practicing case analysis", "Try completing this case again for detailed feedback"],
+        };
+      }
 
       const performance = {
         ...analysisResult,
