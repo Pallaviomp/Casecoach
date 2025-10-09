@@ -277,70 +277,168 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const conversationText = userMessages.map(m => m.content.toLowerCase()).join(' ');
         
         // Analyze based on framework presence and depth
-        const hasFramework = /framework|mece|profitability|revenue|cost|4p|3c|swot|porter|value chain/i.test(conversationText);
-        const hasNumbers = /\d+|percent|million|billion|calculate|analysis/i.test(conversationText);
-        const hasRecommendation = /recommend|suggest|should|propose|implement/i.test(conversationText);
+        const hasFramework = /framework|mece|profitability|revenue|cost|4p|3c|swot|porter|value chain|tree|segment/i.test(conversationText);
+        const hasNumbers = /\d+|percent|million|billion|calculate|analysis|\$|revenue|profit|margin/i.test(conversationText);
+        const hasRecommendation = /recommend|suggest|should|propose|implement|advise|next step/i.test(conversationText);
         const wordCount = conversationText.split(/\s+/).length;
         
-        // Calculate competency scores (1-5 scale)
-        let structureScore = messageCount >= 3 && hasFramework ? 3.5 : (messageCount >= 3 ? 2.5 : 1.5);
-        let quantScore = hasNumbers ? 3.0 : 1.5;
-        let qualityScore = wordCount > 100 ? 3.0 : (wordCount > 50 ? 2.5 : 2.0);
-        let recoScore = hasRecommendation ? 3.0 : 2.0;
-        let commScore = messageCount >= 3 ? 3.0 : 2.5;
-        let processScore = messageCount >= 3 ? 3.0 : 2.0;
+        // Calculate competency scores (1-5 scale) - these MUST match what shows in feedback
+        let structureScore = 1.0;
+        let quantScore = 1.0;
+        let qualityScore = 1.0;
+        let recoScore = 1.0;
+        let commScore = 1.0;
+        let processScore = 1.0;
         
-        // Calculate weighted score (out of 100)
+        // Problem Structuring (20%)
+        if (hasFramework && messageCount >= 4) {
+          structureScore = 4.0;
+        } else if (hasFramework && messageCount >= 3) {
+          structureScore = 3.5;
+        } else if (messageCount >= 4) {
+          structureScore = 2.5;
+        } else if (messageCount >= 2) {
+          structureScore = 2.0;
+        } else {
+          structureScore = 1.5;
+        }
+        
+        // Quantitative Analysis (20%)
+        if (hasNumbers && wordCount > 100) {
+          quantScore = 3.5;
+        } else if (hasNumbers) {
+          quantScore = 3.0;
+        } else {
+          quantScore = 1.5;
+        }
+        
+        // Qualitative/Business Judgment (20%)
+        if (wordCount > 150) {
+          qualityScore = 3.5;
+        } else if (wordCount > 100) {
+          qualityScore = 3.0;
+        } else if (wordCount > 50) {
+          qualityScore = 2.5;
+        } else {
+          qualityScore = 2.0;
+        }
+        
+        // Recommendations (15%)
+        if (hasRecommendation && wordCount > 100) {
+          recoScore = 3.5;
+        } else if (hasRecommendation) {
+          recoScore = 3.0;
+        } else {
+          recoScore = 2.0;
+        }
+        
+        // Communication (15%)
+        if (messageCount >= 5 && wordCount > 150) {
+          commScore = 4.0;
+        } else if (messageCount >= 4 && wordCount > 100) {
+          commScore = 3.5;
+        } else if (messageCount >= 3 && wordCount > 50) {
+          commScore = 3.0;
+        } else if (messageCount >= 2) {
+          commScore = 2.5;
+        } else {
+          commScore = 2.0;
+        }
+        
+        // Process Management (10%)
+        if (messageCount >= 5) {
+          processScore = 3.5;
+        } else if (messageCount >= 3) {
+          processScore = 3.0;
+        } else {
+          processScore = 2.5;
+        }
+        
+        // Calculate weighted score using 1-5 scale converted to percentage
         const finalScore = Math.round(
-          (structureScore * 20) + (quantScore * 20) + (qualityScore * 20) + 
-          (recoScore * 15) + (commScore * 15) + (processScore * 10)
-        );
+          ((structureScore / 5) * 20) + 
+          ((quantScore / 5) * 20) + 
+          ((qualityScore / 5) * 20) + 
+          ((recoScore / 5) * 15) + 
+          ((commScore / 5) * 15) + 
+          ((processScore / 5) * 10)
+        ) * 100;
         
-        // Generate framework-based feedback
+        // Generate framework-based feedback using ACTUAL calculated scores
         const strengths = [];
         const weaknesses = [];
         const recommendations = [];
         
-        if (hasFramework) {
-          strengths.push("**Problem Structuring** (3.5/5): Applied framework thinking to analyze the case");
-        } else if (messageCount >= 2) {
-          weaknesses.push("**Problem Structuring** (2.5/5): Missing structured framework (e.g., profitability tree, 4Ps) → Should have organized analysis using MECE principles. Practice: Learn fundamental frameworks");
+        // Problem Structuring feedback
+        if (structureScore >= 3.5) {
+          strengths.push(`**Problem Structuring** (${structureScore}/5): Applied framework thinking to analyze the case systematically`);
+        } else if (structureScore >= 2.5) {
+          weaknesses.push(`**Problem Structuring** (${structureScore}/5): Some structure present but missing formal frameworks (e.g., profitability tree, 4Ps, Porter's) → Should organize analysis using MECE principles. Practice: Master fundamental frameworks`);
         } else {
-          weaknesses.push("**Problem Structuring** (1.5/5): Insufficient analysis depth. Only " + messageCount + " message(s) provided → Need 4-5+ thoughtful responses. Practice: Engage more deeply with cases");
+          weaknesses.push(`**Problem Structuring** (${structureScore}/5): Insufficient structure and depth. Only ${messageCount} message(s) with no framework → Need 4-5+ responses using MECE thinking. Practice: Engage deeply with structured frameworks`);
         }
         
-        if (hasNumbers) {
-          strengths.push("**Quantitative Analysis** (3.0/5): Incorporated numerical thinking into analysis");
+        // Quantitative Analysis feedback
+        if (quantScore >= 3.0) {
+          strengths.push(`**Quantitative Analysis** (${quantScore}/5): Incorporated numerical thinking and data-driven analysis`);
         } else {
-          weaknesses.push("**Quantitative Analysis** (1.5/5): No calculations or data analysis performed → Should quantify impact: 'If revenue is $X, a Y% change = $Z impact'. Practice: Mental math daily");
+          weaknesses.push(`**Quantitative Analysis** (${quantScore}/5): No calculations or quantitative analysis → Should always quantify: 'If revenue is $X and costs are Y%, profit = $Z'. Practice: Mental math drills daily`);
         }
         
-        if (hasRecommendation) {
-          strengths.push("**Recommendations** (3.0/5): Provided actionable suggestions");
+        // Qualitative/Business Judgment feedback
+        if (qualityScore >= 3.0) {
+          strengths.push(`**Business Judgment** (${qualityScore}/5): Demonstrated solid analytical thinking and insights`);
         } else {
-          weaknesses.push("**Recommendations** (2.0/5): No clear recommendations provided → Should end with: 'I recommend [action] because [analysis shows]'. Practice: Always conclude with prioritized actions");
+          weaknesses.push(`**Business Judgment** (${qualityScore}/5): Limited depth of analysis (${wordCount} words) → Need comprehensive exploration of business drivers. Practice: Think through root causes, not just symptoms`);
         }
         
-        if (wordCount < 50) {
-          weaknesses.push("**Communication** (" + commScore + "/5): Analysis too brief (" + wordCount + " words) → Need deeper exploration. Practice: Explain reasoning thoroughly");
+        // Recommendations feedback
+        if (recoScore >= 3.0) {
+          strengths.push(`**Recommendations** (${recoScore}/5): Provided actionable suggestions grounded in analysis`);
+        } else {
+          weaknesses.push(`**Recommendations** (${recoScore}/5): Missing clear action plan → Always conclude with: 'Based on [analysis], I recommend [specific action] because [rationale]'. Practice: End every case with prioritized recommendations`);
         }
         
-        // Add recommendations
-        if (finalScore < 50) {
-          recommendations.push("**Start with basics**: Study fundamental frameworks (profitability, market entry, M&A) before attempting cases");
-          recommendations.push("**Increase engagement**: Aim for 5+ thoughtful messages per case, each building on previous analysis");
+        // Communication feedback
+        if (commScore >= 3.5) {
+          strengths.push(`**Communication** (${commScore}/5): Clear, well-structured responses demonstrating effective synthesis`);
+        } else if (commScore >= 3.0) {
+          // Don't mention if already at decent level
+        } else {
+          weaknesses.push(`**Communication** (${commScore}/5): Analysis too brief (${wordCount} words across ${messageCount} messages) → Need thorough explanations of reasoning. Practice: Articulate your thought process completely`);
         }
-        recommendations.push("**Practice " + caseData.department.toLowerCase() + " cases**: Focus on " + caseData.industry.toLowerCase() + " industry to build expertise");
+        
+        // Process Management feedback
+        if (processScore >= 3.0) {
+          strengths.push(`**Process Management** (${processScore}/5): Good engagement and case progression`);
+        } else {
+          weaknesses.push(`**Process Management** (${processScore}/5): Limited engagement (${messageCount} messages) → Should have 5+ thoughtful exchanges. Practice: Drive the case forward systematically`);
+        }
+        
+        // Add recommendations based on performance
+        if (finalScore < 40) {
+          recommendations.push("**Foundation building**: Study core frameworks (profitability, market entry, pricing, M&A) before attempting more cases");
+          recommendations.push("**Depth over breadth**: Aim for 5+ substantive messages per case, each building on prior analysis");
+        } else if (finalScore < 60) {
+          recommendations.push("**Framework application**: Practice applying MECE structures to every business problem");
+          recommendations.push("**Quantitative rigor**: Always include calculations to quantify business impact");
+        }
+        
+        recommendations.push(`**Domain focus**: Practice ${caseData.department.toLowerCase()} cases in ${caseData.industry.toLowerCase()} to build specialized expertise`);
+        
         if (!hasFramework) {
-          recommendations.push("**Framework mastery**: Practice applying MECE structures to break down complex problems systematically");
+          recommendations.push("**Structure mastery**: Learn to break down problems using issue trees and MECE logic");
         }
         if (!hasNumbers) {
-          recommendations.push("**Quantitative skills**: Practice back-of-envelope calculations to quantify business impact");
+          recommendations.push("**Analytical skills**: Practice back-of-envelope math to quantify every insight");
+        }
+        if (!hasRecommendation) {
+          recommendations.push("**Action orientation**: Always end with clear, prioritized recommendations");
         }
         
         analysisResult = {
-          score: Math.max(15, Math.min(finalScore, 75)), // Cap at 75 without AI
-          strengths: strengths.length > 0 ? strengths : ["**Participation** (2.0/5): Attempted the case exercise"],
+          score: Math.max(15, Math.min(finalScore, 75)), // Floor 15, cap at 75 without AI
+          strengths: strengths.length > 0 ? strengths : [`**Participation** (${Math.max(structureScore, commScore)}/5): Attempted the case exercise`],
           weaknesses: weaknesses,
           recommendations: recommendations,
         };
