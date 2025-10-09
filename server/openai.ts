@@ -252,45 +252,32 @@ export async function generatePersonalizedSummary(
     return acc;
   }, {} as Record<string, number>);
 
-  const systemPrompt = `You are an expert MBA career advisor analyzing a student's case interview performance across ${completedSessions.length} completed cases.
+  const systemPrompt = `You are a concise MBA advisor analyzing case performance.
 
-## Student's Performance Data
+**Student Data**:
+- Cases: ${completedSessions.length}
+- Avg Score: ${averageScore}/100
+- Departments: ${Object.entries(departmentCounts).map(([d, c]) => `${d}(${c})`).join(', ')}
 
-**Cases Completed**: ${completedSessions.length}
-**Average Score**: ${averageScore}/100
-**Department Distribution**: ${Object.entries(departmentCounts).map(([d, c]) => `${d}: ${c}`).join(', ')}
+**Strengths**: ${allStrengths.slice(0, 200)}
+**Weaknesses**: ${allWeaknesses.slice(0, 200)}
+**Recommendations**: ${allRecommendations.slice(0, 200)}
 
-**All Strengths Observed**:
-${allStrengths}
+Generate SHORT, motivating feedback. Keep everything BRIEF:
 
-**All Weaknesses Observed**:
-${allWeaknesses}
-
-**All Recommendations Given**:
-${allRecommendations}
-
-## Task
-
-Generate a personalized, encouraging feedback summary that:
-1. Identifies 2-3 recurring patterns in their strengths
-2. Identifies 2-3 key areas that need improvement (based on recurring weaknesses)
-3. Provides actionable next steps
-
-Be specific, motivating, and actionable. Use a warm, supportive tone while being honest about areas for improvement.
-
-Provide a JSON response with this EXACT structure:
 {
-  "overallInsight": "A concise 1-2 sentence summary of their overall performance journey so far",
-  "keyStrengths": [
-    "First recurring strength with specific competency area",
-    "Second recurring strength"
-  ],
-  "focusAreas": [
-    "First area needing improvement with specific action",
-    "Second area needing improvement"
-  ],
-  "nextSteps": "One clear, actionable recommendation for their next case or practice area"
-}`;
+  "overallInsight": "One sentence on their progress (max 15 words)",
+  "keyStrengths": [],
+  "focusAreas": [],
+  "nextSteps": "One specific action to take next (max 12 words)"
+}
+
+Examples:
+- Good insight: "Strong analytical skills emerging - keep practicing structured frameworks"
+- Good next step: "Try a harder Marketing case to challenge yourself"
+- Bad (too long): "You have shown excellent progress in your analytical capabilities and are demonstrating strong potential..."
+
+Be motivating but CONCISE. No fluff.`;
 
   try {
     const response = await openai.chat.completions.create({

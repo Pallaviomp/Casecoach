@@ -189,75 +189,6 @@ export default function Home() {
           </p>
         </div>
 
-        {/* Personalized Feedback Summary */}
-        {feedbackLoading ? (
-          <Card className="mb-8 p-6">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-              <p className="text-muted-foreground">Generating your personalized feedback...</p>
-            </div>
-          </Card>
-        ) : feedbackSummary ? (
-          <Card className="mb-8 border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5 p-6" data-testid="feedback-summary-card">
-            <div className="mb-4 flex items-center gap-2">
-              <Lightbulb className="h-6 w-6 text-primary" />
-              <h2 className="font-serif text-2xl font-bold text-foreground">Your Personalized Feedback</h2>
-            </div>
-            
-            <p className="mb-6 text-lg text-foreground" data-testid="feedback-insight">
-              {feedbackSummary.overallInsight}
-            </p>
-
-            <div className="grid gap-6 md:grid-cols-2">
-              {/* Key Strengths */}
-              {feedbackSummary.keyStrengths.length > 0 && (
-                <div>
-                  <div className="mb-3 flex items-center gap-2">
-                    <CheckCircle2 className="h-5 w-5 text-green-600" />
-                    <h3 className="font-semibold text-foreground">Key Strengths</h3>
-                  </div>
-                  <ul className="space-y-2">
-                    {feedbackSummary.keyStrengths.map((strength, idx) => (
-                      <li key={idx} className="flex gap-2 text-sm text-muted-foreground" data-testid={`strength-${idx}`}>
-                        <span className="mt-1 text-green-600">•</span>
-                        <span>{strength}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {/* Focus Areas */}
-              {feedbackSummary.focusAreas.length > 0 && (
-                <div>
-                  <div className="mb-3 flex items-center gap-2">
-                    <Target className="h-5 w-5 text-amber-600" />
-                    <h3 className="font-semibold text-foreground">Focus Areas</h3>
-                  </div>
-                  <ul className="space-y-2">
-                    {feedbackSummary.focusAreas.map((area, idx) => (
-                      <li key={idx} className="flex gap-2 text-sm text-muted-foreground" data-testid={`focus-area-${idx}`}>
-                        <span className="mt-1 text-amber-600">•</span>
-                        <span>{area}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-            </div>
-
-            {/* Next Steps */}
-            {feedbackSummary.nextSteps && (
-              <div className="mt-6 rounded-lg bg-background/50 p-4">
-                <p className="text-sm font-semibold text-foreground">💡 Next Steps:</p>
-                <p className="mt-1 text-sm text-muted-foreground" data-testid="feedback-next-steps">
-                  {feedbackSummary.nextSteps}
-                </p>
-              </div>
-            )}
-          </Card>
-        ) : null}
-
         {/* Stats Grid */}
         <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {stats.map((stat, index) => (
@@ -276,6 +207,32 @@ export default function Home() {
             </Card>
           ))}
         </div>
+
+        {/* Personalized Feedback Summary */}
+        {feedbackLoading ? (
+          <Card className="mb-8 p-6">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+              <p className="text-muted-foreground">Generating insights...</p>
+            </div>
+          </Card>
+        ) : feedbackSummary && feedbackSummary.nextSteps ? (
+          <Card className="mb-8 border-primary/20 bg-gradient-to-r from-primary/5 to-secondary/5 p-6" data-testid="feedback-summary-card">
+            <div className="flex items-start gap-4">
+              <div className="flex-shrink-0">
+                <Lightbulb className="h-8 w-8 text-primary" />
+              </div>
+              <div className="flex-1">
+                <h3 className="mb-2 font-semibold text-foreground" data-testid="feedback-insight">
+                  {feedbackSummary.overallInsight}
+                </h3>
+                <p className="text-sm text-muted-foreground" data-testid="feedback-next-steps">
+                  💡 {feedbackSummary.nextSteps}
+                </p>
+              </div>
+            </div>
+          </Card>
+        ) : null}
 
         {/* Performance Chart */}
         <Card className="mb-8 p-6">
