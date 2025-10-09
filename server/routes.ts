@@ -282,7 +282,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const hasRecommendation = /recommend|suggest|should|propose|implement|advise|next step/i.test(conversationText);
         const wordCount = conversationText.split(/\s+/).length;
         
-        // Calculate competency scores (1-5 scale) - these MUST match what shows in feedback
+        // Calculate competency scores (1-5 scale) - STRICT evaluation
         let structureScore = 1.0;
         let quantScore = 1.0;
         let qualityScore = 1.0;
@@ -290,71 +290,103 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let commScore = 1.0;
         let processScore = 1.0;
         
-        // Problem Structuring (20%)
-        if (hasFramework && messageCount >= 4) {
+        // Problem Structuring (20%) - Must have BOTH framework AND depth
+        if (hasFramework && messageCount >= 5 && wordCount > 150) {
+          structureScore = 4.5;
+        } else if (hasFramework && messageCount >= 4 && wordCount > 100) {
           structureScore = 4.0;
         } else if (hasFramework && messageCount >= 3) {
           structureScore = 3.5;
+        } else if (messageCount >= 5 && wordCount > 100) {
+          structureScore = 2.8;
         } else if (messageCount >= 4) {
-          structureScore = 2.5;
+          structureScore = 2.3;
+        } else if (messageCount >= 3) {
+          structureScore = 1.8;
         } else if (messageCount >= 2) {
-          structureScore = 2.0;
+          structureScore = 1.3;
         } else {
-          structureScore = 1.5;
+          structureScore = 1.0; // 1 message = very poor
         }
         
-        // Quantitative Analysis (20%)
-        if (hasNumbers && wordCount > 100) {
+        // Quantitative Analysis (20%) - Must show calculations
+        if (hasNumbers && wordCount > 150) {
+          quantScore = 4.0;
+        } else if (hasNumbers && wordCount > 100) {
           quantScore = 3.5;
-        } else if (hasNumbers) {
+        } else if (hasNumbers && wordCount > 50) {
           quantScore = 3.0;
+        } else if (hasNumbers) {
+          quantScore = 2.5;
         } else {
-          quantScore = 1.5;
+          quantScore = 1.0; // No numbers = fail
         }
         
-        // Qualitative/Business Judgment (20%)
-        if (wordCount > 150) {
+        // Qualitative/Business Judgment (20%) - Depth matters
+        if (wordCount > 200) {
+          qualityScore = 4.0;
+        } else if (wordCount > 150) {
           qualityScore = 3.5;
         } else if (wordCount > 100) {
           qualityScore = 3.0;
         } else if (wordCount > 50) {
-          qualityScore = 2.5;
+          qualityScore = 2.3;
+        } else if (wordCount > 20) {
+          qualityScore = 1.8;
+        } else if (wordCount > 10) {
+          qualityScore = 1.3;
         } else {
-          qualityScore = 2.0;
+          qualityScore = 1.0; // < 10 words = very poor
         }
         
-        // Recommendations (15%)
-        if (hasRecommendation && wordCount > 100) {
+        // Recommendations (15%) - Must be substantive
+        if (hasRecommendation && wordCount > 150) {
+          recoScore = 4.0;
+        } else if (hasRecommendation && wordCount > 100) {
           recoScore = 3.5;
-        } else if (hasRecommendation) {
+        } else if (hasRecommendation && wordCount > 50) {
           recoScore = 3.0;
+        } else if (hasRecommendation) {
+          recoScore = 2.3;
         } else {
-          recoScore = 2.0;
+          recoScore = 1.0; // No recommendations = fail
         }
         
-        // Communication (15%)
-        if (messageCount >= 5 && wordCount > 150) {
+        // Communication (15%) - Both quantity and quality
+        if (messageCount >= 5 && wordCount > 200) {
+          commScore = 4.5;
+        } else if (messageCount >= 5 && wordCount > 150) {
           commScore = 4.0;
         } else if (messageCount >= 4 && wordCount > 100) {
           commScore = 3.5;
-        } else if (messageCount >= 3 && wordCount > 50) {
+        } else if (messageCount >= 3 && wordCount > 75) {
           commScore = 3.0;
-        } else if (messageCount >= 2) {
+        } else if (messageCount >= 3 && wordCount > 50) {
           commScore = 2.5;
-        } else {
+        } else if (messageCount >= 2 && wordCount > 30) {
           commScore = 2.0;
-        }
-        
-        // Process Management (10%)
-        if (messageCount >= 5) {
-          processScore = 3.5;
-        } else if (messageCount >= 3) {
-          processScore = 3.0;
+        } else if (messageCount >= 2) {
+          commScore = 1.5;
         } else {
-          processScore = 2.5;
+          commScore = 1.0; // 1 message = very poor
         }
         
-        // Calculate weighted score using 1-5 scale converted to percentage
+        // Process Management (10%) - Engagement level
+        if (messageCount >= 6) {
+          processScore = 4.0;
+        } else if (messageCount >= 5) {
+          processScore = 3.5;
+        } else if (messageCount >= 4) {
+          processScore = 3.0;
+        } else if (messageCount >= 3) {
+          processScore = 2.5;
+        } else if (messageCount >= 2) {
+          processScore = 1.8;
+        } else {
+          processScore = 1.0; // 1 message = very poor
+        }
+        
+        // Calculate weighted score - FIXED: removed incorrect *100 multiplication
         const finalScore = Math.round(
           ((structureScore / 5) * 20) + 
           ((quantScore / 5) * 20) + 
@@ -362,7 +394,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ((recoScore / 5) * 15) + 
           ((commScore / 5) * 15) + 
           ((processScore / 5) * 10)
-        ) * 100;
+        );
         
         // Generate framework-based feedback using ACTUAL calculated scores
         const strengths = [];
@@ -437,7 +469,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         analysisResult = {
-          score: Math.max(15, Math.min(finalScore, 75)), // Floor 15, cap at 75 without AI
+          score: Math.min(finalScore, 75), // Cap at 75 without full AI analysis
           strengths: strengths.length > 0 ? strengths : [`**Participation** (${Math.max(structureScore, commScore)}/5): Attempted the case exercise`],
           weaknesses: weaknesses,
           recommendations: recommendations,
