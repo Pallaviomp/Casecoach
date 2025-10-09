@@ -2,11 +2,12 @@ import { useQuery } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Clock, TrendingUp, Award, Sparkles } from "lucide-react";
 import { UserProgress, CaseSession, Case } from "@shared/schema";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { CaseCard } from "@/components/case-card";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
+import { useEffect } from "react";
 
 type ProgressWithSessions = UserProgress & {
   completedSessions?: CaseSession[];
@@ -14,13 +15,22 @@ type ProgressWithSessions = UserProgress & {
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
+  const { isAuthenticated, isLoading: authLoading } = useAuth();
+
+  useEffect(() => {
+    if (!authLoading && !isAuthenticated) {
+      setLocation('/');
+    }
+  }, [authLoading, isAuthenticated, setLocation]);
   
   const { data: progress, isLoading } = useQuery<ProgressWithSessions>({
     queryKey: ["/api/progress"],
+    enabled: isAuthenticated,
   });
 
   const { data: allCases = [] } = useQuery<Case[]>({
     queryKey: ["/api/cases"],
+    enabled: isAuthenticated,
   });
 
   // Generate performance data from completed sessions
@@ -32,7 +42,7 @@ export default function Dashboard() {
       date: new Date(session.completedAt!).toLocaleDateString(),
     })) || [];
 
-  if (isLoading) {
+  if (authLoading || isLoading) {
     return (
       <div className="min-h-screen bg-background">
         <Navbar />
@@ -46,99 +56,26 @@ export default function Dashboard() {
     );
   }
 
+  if (!isAuthenticated) {
+    return null;
+  }
+
   // Get featured cases (top 3 different from completed ones)
   const completedCaseIds = new Set(progress?.completedSessions?.map(s => s.caseId) || []);
   const featuredCases = allCases
     .filter(c => !completedCaseIds.has(c.id))
     .slice(0, 3);
 
-  const stats = [
-    {
-      icon: BookOpen,
-      label: "Cases Completed",
-      value: progress?.completedCases || 0,
-      color: "text-primary",
-      bgColor: "bg-primary/10",
-      testId: "stat-completed"
-    },
-    {
-      icon: Award,
-      label: "Average Score",
-      value: `${progress?.averageScore || 0}%`,
-      color: "text-blue-600",
-      bgColor: "bg-blue-100",
-      testId: "stat-average-score"
-    },
-    {
-      icon: Clock,
-      label: "Total Time",
-      value: `${Math.floor((progress?.totalTimeSpent || 0) / 60)}h ${(progress?.totalTimeSpent || 0) % 60}m`,
-      color: "text-amber-600",
-      bgColor: "bg-amber-100",
-      testId: "stat-total-time"
-    },
-    {
-      icon: TrendingUp,
-      label: "Current Streak",
-      value: "0 days",
-      color: "text-purple-600",
-      bgColor: "bg-purple-100",
-      testId: "stat-streak"
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
       
       <div className="container mx-auto max-w-7xl px-6 py-12">
-        {/* Hero CTA Section */}
-        <Card className="mb-8 bg-gradient-to-r from-primary/10 to-secondary/10 p-8">
-          <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
-            <div className="flex-1">
-              <h2 className="mb-2 font-serif text-3xl font-bold text-foreground">
-                Ready to Practice?
-              </h2>
-              <p className="text-lg text-muted-foreground">
-                Start solving business cases and improve your consulting skills
-              </p>
-            </div>
-            <Button 
-              size="lg"
-              onClick={() => setLocation('/library')}
-              data-testid="button-start-solving"
-              className="gap-2"
-            >
-              <Sparkles className="h-5 w-5" />
-              Start Solving Cases
-            </Button>
-          </div>
-        </Card>
-
         <div className="mb-8">
-          <h1 className="mb-2 font-serif text-4xl font-bold text-foreground">Performance Dashboard</h1>
+          <h1 className="mb-2 font-serif text-4xl font-bold text-foreground">Analytics Dashboard</h1>
           <p className="text-lg text-muted-foreground">
-            Track your progress and identify areas for improvement
+            Deep dive into your performance trends and progress
           </p>
-        </div>
-
-        {/* Stats Grid */}
-        <div className="mb-8 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-          {stats.map((stat, index) => (
-            <Card key={index} className="p-6" data-testid={stat.testId}>
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm text-muted-foreground">{stat.label}</p>
-                  <p className={`mt-1 font-serif text-3xl font-bold ${stat.color}`}>
-                    {stat.value}
-                  </p>
-                </div>
-                <div className={`flex h-12 w-12 items-center justify-center rounded-full ${stat.bgColor} ${stat.color}`}>
-                  <stat.icon className="h-6 w-6" />
-                </div>
-              </div>
-            </Card>
-          ))}
         </div>
 
         {/* Performance Chart */}
