@@ -4,6 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Navbar } from "@/components/navbar";
 import { ChatMessage } from "@/components/chat-message";
 import { PerformanceSummary } from "@/components/performance-summary";
+import { AchievementCelebration } from "@/components/achievement-celebration";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,6 +25,9 @@ export default function CaseSolver() {
   const [notes, setNotes] = useState("");
   const [isCompleting, setIsCompleting] = useState(false);
   const [elapsedTime, setElapsedTime] = useState(0);
+  const [unlockedAchievements, setUnlockedAchievements] = useState<string[]>([]);
+  const [showCelebration, setShowCelebration] = useState(false);
+  const [completedSessionId, setCompletedSessionId] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated } = useAuth();
   const { toast } = useToast();
@@ -161,9 +165,18 @@ export default function CaseSolver() {
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/progress"] });
-      const completedSessionId = data.sessionId || sessionId;
-      // Navigate to results page
-      window.location.href = `/results/${completedSessionId}`;
+      queryClient.invalidateQueries({ queryKey: ["/api/achievements"] });
+      const sessionIdToUse = data.sessionId || sessionId;
+      setCompletedSessionId(sessionIdToUse);
+      
+      // Check if achievements were unlocked
+      if (data.unlockedAchievements && data.unlockedAchievements.length > 0) {
+        setUnlockedAchievements(data.unlockedAchievements);
+        setShowCelebration(true);
+      } else {
+        // Navigate immediately if no achievements
+        window.location.href = `/results/${sessionIdToUse}`;
+      }
     },
     onError: (error: Error) => {
       setIsCompleting(false);
@@ -174,6 +187,13 @@ export default function CaseSolver() {
       });
     },
   });
+
+  const handleCelebrationClose = () => {
+    setShowCelebration(false);
+    if (completedSessionId) {
+      window.location.href = `/results/${completedSessionId}`;
+    }
+  };
 
   useEffect(() => {
     if (caseId && !sessionId && isAuthenticated && !isCompleting) {
@@ -431,6 +451,13 @@ export default function CaseSolver() {
           </div>
         </div>
       </div>
+
+      {/* Achievement Celebration Modal */}
+      <AchievementCelebration
+        unlockedAchievements={unlockedAchievements}
+        isOpen={showCelebration}
+        onClose={handleCelebrationClose}
+      />
     </div>
   );
 }
