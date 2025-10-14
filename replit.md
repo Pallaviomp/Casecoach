@@ -7,12 +7,14 @@ An interactive MBA case study platform with AI-powered consulting interview simu
 ✅ **Comprehensive Case Library** - 40+ business cases across 4 departments (Finance, Marketing, Operations, Strategy) covering 12+ industries
 ✅ **AI-Powered Guidance** - Real-time hints and feedback during case solving using OpenAI GPT-5
 ✅ **Interactive Case Solver** - Chat-like interface simulating real consulting interviews
+✅ **Predefined Frameworks** - Each case includes recommended frameworks (MECE, Profitability Tree, Porter's Five Forces, 4Ps, etc.) to guide structured analysis
 ✅ **Performance Analytics** - Detailed post-case feedback with strengths, weaknesses, and recommendations
 ✅ **Progress Dashboard** - Track completed cases, scores, time spent, and department performance with real historical trends
 ✅ **User Authentication** - Secure login with Replit Auth (Google, GitHub, email) and session management
 ✅ **Persistent Storage** - All user data, progress, and sessions saved to PostgreSQL database
 ✅ **Case Bookmarking** - Save interesting cases for later with bookmark toggle and dedicated "Bookmarked" tab
 ✅ **Session Notes** - Take and save notes while solving cases, auto-loaded on return to session
+✅ **Admin Console** - Full CRUD case management interface for adding, editing, and deleting cases
 
 ## Tech Stack
 - **Frontend**: React + TypeScript, Wouter (routing), TailwindCSS, Shadcn UI
@@ -173,6 +175,15 @@ The platform uses OpenAI GPT-5 for:
 
 ## Recent Changes
 
+### 2025-10-14
+- **Predefined Frameworks Feature** - Added framework recommendations to guide case analysis
+  - **Admin Console**: Frameworks input field in create/edit case forms (one per line, e.g., MECE, Profitability Tree, Porter's Five Forces, 4Ps Marketing)
+  - **Case Solver UI**: "Recommended Frameworks" card displays frameworks as badges when present
+  - **AI Integration**: AI hints and feedback now reference recommended frameworks to guide structured analysis
+  - **Schema Updates**: Added frameworks array field to cases table with proper validation
+  - **Smart Display**: Framework section conditionally shown only when frameworks exist
+  - Helps MBA students learn standard consulting frameworks while solving cases
+
 ### 2025-10-09
 - **Page Structure Reorganization** - Separated home page from analytics dashboard
   - **Home Page**: Shows stats grid, personalized feedback, and "How This Application Works" section
@@ -217,6 +228,8 @@ The platform uses OpenAI GPT-5 for:
 - ✅ ~~Persistent storage~~ (Completed)
 - ✅ ~~Case bookmarking~~ (Completed)
 - ✅ ~~Session note-taking~~ (Completed)
+- ✅ ~~Admin Console~~ (Completed)
+- ✅ ~~Predefined Frameworks~~ (Completed)
 - 📋 Collaborative case solving features
 - 📋 Video explanations for completed cases
 - 📋 User-contributed case library
