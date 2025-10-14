@@ -2,6 +2,8 @@ import { HomeHero } from "@/components/home-hero";
 import { HomeFeatures } from "@/components/home-features";
 import { HomeHowItWorks } from "@/components/home-how-it-works";
 import { Navbar } from "@/components/navbar";
+import { Leaderboard } from "@/components/leaderboard";
+import { AchievementsDisplay } from "@/components/achievements-display";
 import { useAuth } from "@/hooks/useAuth";
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
@@ -121,7 +123,7 @@ export default function Home() {
     {
       icon: TrendingUp,
       label: "Current Streak",
-      value: "0 days",
+      value: `${progress?.currentStreak || 0} ${(progress?.currentStreak || 0) === 1 ? 'day' : 'days'}`,
       color: "text-purple-600",
       bgColor: "bg-purple-100",
       testId: "stat-streak"
@@ -242,6 +244,12 @@ export default function Home() {
               </p>
             </Card>
           </div>
+        </div>
+
+        {/* Gamification Section */}
+        <div className="grid gap-6 lg:grid-cols-2 mb-8">
+          <AchievementsDisplay />
+          <Leaderboard limit={10} />
         </div>
       </div>
     </div>
