@@ -66,6 +66,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (typeof body.keyQuestions === 'string') {
         body.keyQuestions = body.keyQuestions.split('\n').filter((s: string) => s.trim());
       }
+      if (typeof body.frameworks === 'string') {
+        body.frameworks = body.frameworks.split('\n').filter((s: string) => s.trim());
+      }
       
       const validatedData = insertCaseSchema.parse(body);
       const newCase = await storage.createCase(validatedData);
@@ -90,6 +93,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       if (typeof body.keyQuestions === 'string') {
         body.keyQuestions = body.keyQuestions.split('\n').filter((s: string) => s.trim());
+      }
+      if (typeof body.frameworks === 'string') {
+        body.frameworks = body.frameworks.split('\n').filter((s: string) => s.trim());
       }
       
       const validatedData = updateCaseSchema.parse(body);
