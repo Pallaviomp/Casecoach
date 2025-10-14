@@ -113,6 +113,11 @@ export const userProgress = pgTable("user_progress", {
     Operations: number;
     Strategy: number;
   }>(),
+  // Gamification fields
+  currentStreak: integer("current_streak").notNull().default(0),
+  longestStreak: integer("longest_streak").notNull().default(0),
+  lastActiveDate: text("last_active_date"),
+  totalPoints: integer("total_points").notNull().default(0),
 });
 
 export const insertUserProgressSchema = createInsertSchema(userProgress).omit({
@@ -160,12 +165,58 @@ export const insertSessionNoteSchema = createInsertSchema(sessionNotes).omit({
 export type InsertSessionNote = z.infer<typeof insertSessionNoteSchema>;
 export type SessionNote = typeof sessionNotes.$inferSelect;
 
+// Achievements Table
+export const achievements = pgTable("achievements", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  achievementType: text("achievement_type").notNull(), // FIRST_CASE, DEPARTMENT_MASTER_FINANCE, PERFECT_SCORE, etc.
+  unlockedAt: timestamp("unlocked_at").defaultNow().notNull(),
+}, (table) => ({
+  // Prevent duplicate achievements
+  uniqueUserAchievement: sql`UNIQUE (user_id, achievement_type)`,
+}));
+
+export const insertAchievementSchema = createInsertSchema(achievements).omit({
+  id: true,
+  unlockedAt: true,
+});
+
+export type InsertAchievement = z.infer<typeof insertAchievementSchema>;
+export type Achievement = typeof achievements.$inferSelect;
+
+// Achievement definitions (for reference)
+export const ACHIEVEMENT_TYPES = {
+  // First achievements
+  FIRST_CASE: { type: 'FIRST_CASE', name: 'Case Solver', description: 'Complete your first case', icon: '🎯', points: 100 },
+  
+  // Department mastery
+  DEPARTMENT_MASTER_FINANCE: { type: 'DEPARTMENT_MASTER_FINANCE', name: 'Finance Master', description: 'Complete all Finance cases', icon: '💰', points: 500 },
+  DEPARTMENT_MASTER_MARKETING: { type: 'DEPARTMENT_MASTER_MARKETING', name: 'Marketing Master', description: 'Complete all Marketing cases', icon: '📢', points: 500 },
+  DEPARTMENT_MASTER_OPERATIONS: { type: 'DEPARTMENT_MASTER_OPERATIONS', name: 'Operations Master', description: 'Complete all Operations cases', icon: '⚙️', points: 500 },
+  DEPARTMENT_MASTER_STRATEGY: { type: 'DEPARTMENT_MASTER_STRATEGY', name: 'Strategy Master', description: 'Complete all Strategy cases', icon: '🎯', points: 500 },
+  
+  // Performance achievements
+  PERFECT_SCORE: { type: 'PERFECT_SCORE', name: 'Perfect Score', description: 'Score 95% or higher on a case', icon: '💯', points: 200 },
+  SPEED_DEMON: { type: 'SPEED_DEMON', name: 'Speed Demon', description: 'Complete a case 30% faster than estimated', icon: '⚡', points: 150 },
+  FRAMEWORK_EXPERT: { type: 'FRAMEWORK_EXPERT', name: 'Framework Expert', description: 'Use recommended frameworks in 10 cases', icon: '📊', points: 300 },
+  
+  // Streak achievements
+  STREAK_3: { type: 'STREAK_3', name: '3-Day Streak', description: 'Solve cases for 3 consecutive days', icon: '🔥', points: 150 },
+  STREAK_7: { type: 'STREAK_7', name: '7-Day Streak', description: 'Solve cases for 7 consecutive days', icon: '🔥', points: 300 },
+  STREAK_30: { type: 'STREAK_30', name: '30-Day Streak', description: 'Solve cases for 30 consecutive days', icon: '🔥', points: 1000 },
+  
+  // Volume achievements
+  CASE_MARATHON: { type: 'CASE_MARATHON', name: 'Case Marathon', description: 'Complete 5 cases in one day', icon: '🏃', points: 400 },
+  CENTURY_CLUB: { type: 'CENTURY_CLUB', name: 'Century Club', description: 'Complete 100 cases', icon: '💯', points: 2000 },
+} as const;
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   sessions: many(caseSessions),
   progress: many(userProgress),
   bookmarks: many(bookmarks),
   notes: many(sessionNotes),
+  achievements: many(achievements),
 }));
 
 export const casesRelations = relations(cases, ({ many }) => ({
@@ -210,6 +261,13 @@ export const sessionNotesRelations = relations(sessionNotes, ({ one }) => ({
 export const userProgressRelations = relations(userProgress, ({ one }) => ({
   user: one(users, {
     fields: [userProgress.userId],
+    references: [users.id],
+  }),
+}));
+
+export const achievementsRelations = relations(achievements, ({ one }) => ({
+  user: one(users, {
+    fields: [achievements.userId],
     references: [users.id],
   }),
 }));
