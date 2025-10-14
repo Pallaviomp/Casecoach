@@ -9,6 +9,7 @@ import CaseSolver from "@/pages/case-solver";
 import Dashboard from "@/pages/dashboard";
 import MyCases from "@/pages/my-cases";
 import Results from "@/pages/results";
+import AdminCases from "@/pages/admin-cases";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +20,7 @@ function Router() {
       <Route path="/case/:id" component={CaseSolver} />
       <Route path="/dashboard" component={Dashboard} />
       <Route path="/my-cases" component={MyCases} />
+      <Route path="/admin/cases" component={AdminCases} />
       <Route path="/results/:sessionId" component={Results} />
       <Route component={NotFound} />
     </Switch>
