@@ -573,8 +573,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         timeSpent,
       };
 
-      // Complete session and update progress atomically in a transaction
-      await storage.completeSessionWithProgress(
+      // Complete session and update progress atomically in a transaction with gamification
+      const { unlockedAchievements } = await storage.completeSessionWithProgress(
         sessionId,
         {
           status: "completed",
@@ -583,10 +583,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         userId,
         caseData.department,
-        timeSpent
+        timeSpent,
+        caseData.estimatedTime,
+        caseData.frameworks && caseData.frameworks.length > 0
       );
 
-      res.json({ success: true, sessionId });
+      res.json({ success: true, sessionId, unlockedAchievements });
     } catch (error: any) {
       console.error("Error in /api/sessions/complete:", error);
       res.status(500).json({ error: error.message });
@@ -600,7 +602,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let progress = await storage.getProgress(userId);
       
       if (!progress) {
-        // Create initial progress for new user
+        // Create initial progress for new user with gamification
         progress = await storage.createProgress({
           userId,
           completedCases: 0,
@@ -612,6 +614,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             Operations: 0,
             Strategy: 0,
           },
+          currentStreak: 0,
+          longestStreak: 0,
+          lastActiveDate: null,
+          totalPoints: 0,
         });
       }
       
@@ -707,6 +713,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.claims.sub;
       await storage.deleteBookmark(userId, req.params.caseId);
       res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Get user's achievements - protected
+  app.get("/api/achievements", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const achievements = await storage.getAchievementsByUserId(userId);
+      res.json(achievements);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Get leaderboard - public
+  app.get("/api/leaderboard", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 10;
+      const leaderboard = await storage.getLeaderboard(limit);
+      res.json(leaderboard);
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }

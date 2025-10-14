@@ -4,7 +4,8 @@ import {
   type UserProgress, type InsertUserProgress, userProgress,
   type User, type UpsertUser, users,
   type Bookmark, type InsertBookmark, bookmarks,
-  type SessionNote, type InsertSessionNote, sessionNotes
+  type SessionNote, type InsertSessionNote, sessionNotes,
+  type Achievement, type InsertAchievement, achievements
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc } from "drizzle-orm";
@@ -44,6 +45,14 @@ export interface IStorage {
   createNote(insertNote: InsertSessionNote): Promise<SessionNote>;
   updateNote(id: string, content: string): Promise<SessionNote | undefined>;
   deleteNote(id: string): Promise<void>;
+  
+  // Achievements
+  getAchievementsByUserId(userId: string): Promise<Achievement[]>;
+  createAchievement(insertAchievement: InsertAchievement): Promise<Achievement>;
+  checkAchievement(userId: string, achievementType: string): Promise<boolean>;
+  
+  // Leaderboard
+  getLeaderboard(limit?: number): Promise<Array<{ user: User; progress: UserProgress }>>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -632,8 +641,12 @@ export class DatabaseStorage implements IStorage {
     sessionUpdates: Partial<CaseSession>,
     userId: string,
     department: string,
-    timeSpent: number
-  ): Promise<void> {
+    timeSpent: number,
+    caseEstimatedTime: number = 30,
+    hasFrameworks: boolean = false
+  ): Promise<{ unlockedAchievements: string[] }> {
+    let unlockedAchievements: string[] = [];
+    
     await db.transaction(async (tx) => {
       // Update session only if it's in progress (prevent double completion)
       const [updatedSession] = await tx.update(caseSessions)
@@ -655,9 +668,19 @@ export class DatabaseStorage implements IStorage {
         .where(eq(userProgress.userId, userId));
 
       const score = sessionUpdates.performance?.score || 0;
+      const completionDate = new Date();
+
+      // Calculate points earned
+      let pointsEarned = score; // Base points from score
+      if (timeSpent < caseEstimatedTime) {
+        const timeSavingsRatio = 1 - (timeSpent / caseEstimatedTime);
+        if (timeSavingsRatio >= 0.3) pointsEarned += 50;
+        else if (timeSavingsRatio >= 0.15) pointsEarned += 25;
+      }
+      if (hasFrameworks) pointsEarned += 25;
 
       if (!progress) {
-        // Create initial progress
+        // Create initial progress with gamification
         await tx.insert(userProgress).values({
           userId,
           completedCases: 1,
@@ -669,9 +692,13 @@ export class DatabaseStorage implements IStorage {
             Operations: department === "Operations" ? 1 : 0,
             Strategy: department === "Strategy" ? 1 : 0,
           },
+          currentStreak: 1,
+          longestStreak: 1,
+          lastActiveDate: completionDate.toISOString(),
+          totalPoints: Math.round(pointsEarned),
         });
       } else {
-        // Update existing progress
+        // Update existing progress with gamification
         const newCompletedCases = progress.completedCases + 1;
         const newAverageScore = Math.round(
           (progress.averageScore * progress.completedCases + score) / newCompletedCases
@@ -683,16 +710,109 @@ export class DatabaseStorage implements IStorage {
           departmentStats[department as keyof typeof departmentStats]++;
         }
 
+        // Calculate streak
+        const today = new Date(completionDate);
+        today.setHours(0, 0, 0, 0);
+        
+        let currentStreak = progress.currentStreak;
+        let longestStreak = progress.longestStreak;
+        
+        if (progress.lastActiveDate) {
+          const lastActive = new Date(progress.lastActiveDate);
+          lastActive.setHours(0, 0, 0, 0);
+          const daysDiff = Math.floor((today.getTime() - lastActive.getTime()) / (1000 * 60 * 60 * 24));
+          
+          if (daysDiff === 1) {
+            // Consecutive day - increment streak
+            currentStreak = progress.currentStreak + 1;
+          } else if (daysDiff > 1) {
+            // Streak broken - reset to 1
+            currentStreak = 1;
+          }
+          // If daysDiff === 0 (same day), keep current streak unchanged
+        } else {
+          currentStreak = 1;
+        }
+        
+        if (currentStreak > longestStreak) {
+          longestStreak = currentStreak;
+        }
+
         await tx.update(userProgress)
           .set({
             completedCases: newCompletedCases,
             averageScore: newAverageScore,
             totalTimeSpent: newTotalTimeSpent,
             departmentStats,
+            currentStreak,
+            longestStreak,
+            lastActiveDate: completionDate.toISOString(),
+            totalPoints: progress.totalPoints + Math.round(pointsEarned),
           })
           .where(eq(userProgress.userId, userId));
       }
+      
+      // Check and unlock achievements
+      // FIRST_CASE achievement
+      if ((progress?.completedCases || 0) + 1 === 1) {
+        const existing = await tx.select().from(achievements)
+          .where(and(eq(achievements.userId, userId), eq(achievements.achievementType, 'FIRST_CASE')));
+        if (existing.length === 0) {
+          await tx.insert(achievements).values({ userId, achievementType: 'FIRST_CASE' });
+          unlockedAchievements.push('FIRST_CASE');
+        }
+      }
+      
+      // PERFECT_SCORE achievement
+      if (score >= 95) {
+        const existing = await tx.select().from(achievements)
+          .where(and(eq(achievements.userId, userId), eq(achievements.achievementType, 'PERFECT_SCORE')));
+        if (existing.length === 0) {
+          await tx.insert(achievements).values({ userId, achievementType: 'PERFECT_SCORE' });
+          unlockedAchievements.push('PERFECT_SCORE');
+        }
+      }
+      
+      // SPEED_DEMON achievement
+      if (timeSpent <= caseEstimatedTime * 0.7) {
+        const existing = await tx.select().from(achievements)
+          .where(and(eq(achievements.userId, userId), eq(achievements.achievementType, 'SPEED_DEMON')));
+        if (existing.length === 0) {
+          await tx.insert(achievements).values({ userId, achievementType: 'SPEED_DEMON' });
+          unlockedAchievements.push('SPEED_DEMON');
+        }
+      }
+      
+      // STREAK achievements
+      const finalProgress = await tx.select().from(userProgress).where(eq(userProgress.userId, userId));
+      if (finalProgress[0]) {
+        const streak = finalProgress[0].currentStreak;
+        if (streak >= 30) {
+          const existing = await tx.select().from(achievements)
+            .where(and(eq(achievements.userId, userId), eq(achievements.achievementType, 'STREAK_30')));
+          if (existing.length === 0) {
+            await tx.insert(achievements).values({ userId, achievementType: 'STREAK_30' });
+            unlockedAchievements.push('STREAK_30');
+          }
+        } else if (streak >= 7) {
+          const existing = await tx.select().from(achievements)
+            .where(and(eq(achievements.userId, userId), eq(achievements.achievementType, 'STREAK_7')));
+          if (existing.length === 0) {
+            await tx.insert(achievements).values({ userId, achievementType: 'STREAK_7' });
+            unlockedAchievements.push('STREAK_7');
+          }
+        } else if (streak >= 3) {
+          const existing = await tx.select().from(achievements)
+            .where(and(eq(achievements.userId, userId), eq(achievements.achievementType, 'STREAK_3')));
+          if (existing.length === 0) {
+            await tx.insert(achievements).values({ userId, achievementType: 'STREAK_3' });
+            unlockedAchievements.push('STREAK_3');
+          }
+        }
+      }
     });
+    
+    return { unlockedAchievements };
   }
 
   // Progress
@@ -747,6 +867,39 @@ export class DatabaseStorage implements IStorage {
 
   async deleteNote(id: string): Promise<void> {
     await db.delete(sessionNotes).where(eq(sessionNotes.id, id));
+  }
+
+  // Achievements
+  async getAchievementsByUserId(userId: string): Promise<Achievement[]> {
+    return await db.select().from(achievements).where(eq(achievements.userId, userId)).orderBy(desc(achievements.unlockedAt));
+  }
+
+  async createAchievement(insertAchievement: InsertAchievement): Promise<Achievement> {
+    const [achievement] = await db.insert(achievements).values(insertAchievement).returning();
+    return achievement;
+  }
+
+  async checkAchievement(userId: string, achievementType: string): Promise<boolean> {
+    const [achievement] = await db.select().from(achievements).where(and(eq(achievements.userId, userId), eq(achievements.achievementType, achievementType)));
+    return !!achievement;
+  }
+
+  // Leaderboard
+  async getLeaderboard(limit: number = 10): Promise<Array<{ user: User; progress: UserProgress }>> {
+    const topUsers = await db
+      .select()
+      .from(userProgress)
+      .orderBy(desc(userProgress.totalPoints))
+      .limit(limit);
+
+    const leaderboard = await Promise.all(
+      topUsers.map(async (progress) => {
+        const user = await this.getUser(progress.userId);
+        return { user: user!, progress };
+      })
+    );
+
+    return leaderboard.filter(entry => entry.user !== undefined);
   }
 }
 
