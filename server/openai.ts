@@ -18,10 +18,15 @@ interface CaseContext {
   context: string;
   objectives: string[];
   keyQuestions: string[];
+  frameworks?: string[];
   conversationHistory: Array<{ role: 'user' | 'assistant' | 'system'; content: string }>;
 }
 
 export async function generateHint(caseContext: CaseContext): Promise<string> {
+  const frameworksSection = caseContext.frameworks && caseContext.frameworks.length > 0
+    ? `**Recommended Frameworks**: ${caseContext.frameworks.join(', ')}`
+    : '';
+
   const systemPrompt = `${CASE_INTERVIEW_FRAMEWORK}
 
 ## Current Case Details
@@ -30,9 +35,11 @@ export async function generateHint(caseContext: CaseContext): Promise<string> {
 **Context**: ${caseContext.context}
 **Objectives**: ${caseContext.objectives.join(', ')}
 **Key Questions**: ${caseContext.keyQuestions.join(', ')}
+${frameworksSection}
 
 ${HINT_GUIDELINES}
 
+${frameworksSection ? 'When providing hints, consider referencing the recommended frameworks listed above if they would help structure the candidate\'s thinking.\n' : ''}
 Provide a hint that guides the candidate's thinking while preserving the learning opportunity.`;
 
   const response = await openai.chat.completions.create({
@@ -49,6 +56,10 @@ Provide a hint that guides the candidate's thinking while preserving the learnin
 }
 
 export async function generateFeedback(caseContext: CaseContext, userMessage: string): Promise<string> {
+  const frameworksSection = caseContext.frameworks && caseContext.frameworks.length > 0
+    ? `**Recommended Frameworks**: ${caseContext.frameworks.join(', ')}`
+    : '';
+
   const systemPrompt = `${CASE_INTERVIEW_FRAMEWORK}
 
 ## Current Case Details
@@ -56,9 +67,11 @@ export async function generateFeedback(caseContext: CaseContext, userMessage: st
 **Case**: "${caseContext.title}"
 **Context**: ${caseContext.context}
 **Objectives**: ${caseContext.objectives.join(', ')}
+${frameworksSection}
 
 ${FEEDBACK_GUIDELINES}
 
+${frameworksSection ? 'When providing feedback, consider whether the candidate is effectively using the recommended frameworks or if they could benefit from applying them.\n' : ''}
 Provide real-time feedback on the candidate's analysis using the framework guidelines above.`;
 
   const response = await openai.chat.completions.create({
@@ -85,6 +98,10 @@ export async function generatePerformanceAnalysis(caseContext: CaseContext): Pro
     .map(msg => msg.content)
     .join('\n');
 
+  const frameworksSection = caseContext.frameworks && caseContext.frameworks.length > 0
+    ? `**Recommended Frameworks**: ${caseContext.frameworks.join(', ')}`
+    : '';
+
   const systemPrompt = `${CASE_INTERVIEW_FRAMEWORK}
 
 ## Current Case Details
@@ -92,6 +109,7 @@ export async function generatePerformanceAnalysis(caseContext: CaseContext): Pro
 **Case**: "${caseContext.title}"
 **Context**: ${caseContext.context}
 **Objectives**: ${caseContext.objectives.join(', ')}
+${frameworksSection}
 
 ## Candidate's Complete Analysis
 

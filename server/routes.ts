@@ -220,6 +220,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           context: caseData.context,
           objectives: caseData.objectives,
           keyQuestions: caseData.keyQuestions,
+          frameworks: caseData.frameworks,
           conversationHistory: updatedMessages,
         }, message);
       } catch (aiError: any) {
@@ -274,6 +275,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           context: caseData.context,
           objectives: caseData.objectives,
           keyQuestions: caseData.keyQuestions,
+          frameworks: caseData.frameworks,
           conversationHistory: session.messages,
         });
       } catch (aiError: any) {
@@ -336,6 +338,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           context: caseData.context,
           objectives: caseData.objectives,
           keyQuestions: caseData.keyQuestions,
+          frameworks: caseData.frameworks,
           conversationHistory: session.messages,
         });
       } catch (aiError: any) {
