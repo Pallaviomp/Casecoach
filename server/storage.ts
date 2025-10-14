@@ -17,6 +17,9 @@ export interface IStorage {
   // Cases
   getAllCases(): Promise<Case[]>;
   getCaseById(id: string): Promise<Case | undefined>;
+  createCase(caseData: InsertCase): Promise<Case>;
+  updateCase(id: string, updates: Partial<InsertCase>): Promise<Case | undefined>;
+  deleteCase(id: string): Promise<void>;
   seedCases(): Promise<void>;
   
   // Sessions
@@ -73,6 +76,24 @@ export class DatabaseStorage implements IStorage {
   async getCaseById(id: string): Promise<Case | undefined> {
     const [caseData] = await db.select().from(cases).where(eq(cases.id, id));
     return caseData || undefined;
+  }
+
+  async createCase(caseData: InsertCase): Promise<Case> {
+    const [newCase] = await db.insert(cases).values(caseData).returning();
+    return newCase;
+  }
+
+  async updateCase(id: string, updates: Partial<InsertCase>): Promise<Case | undefined> {
+    const [updatedCase] = await db
+      .update(cases)
+      .set(updates)
+      .where(eq(cases.id, id))
+      .returning();
+    return updatedCase || undefined;
+  }
+
+  async deleteCase(id: string): Promise<void> {
+    await db.delete(cases).where(eq(cases.id, id));
   }
 
   async seedCases(): Promise<void> {

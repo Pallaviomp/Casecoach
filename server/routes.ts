@@ -54,6 +54,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create new case - protected (admin only)
+  app.post("/api/cases", isAuthenticated, async (req: any, res) => {
+    try {
+      const caseData = req.body;
+      const newCase = await storage.createCase(caseData);
+      res.json(newCase);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Update case - protected (admin only)
+  app.put("/api/cases/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const caseId = req.params.id;
+      const updates = req.body;
+      const updatedCase = await storage.updateCase(caseId, updates);
+      if (!updatedCase) {
+        return res.status(404).json({ error: "Case not found" });
+      }
+      res.json(updatedCase);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Delete case - protected (admin only)
+  app.delete("/api/cases/:id", isAuthenticated, async (req: any, res) => {
+    try {
+      const caseId = req.params.id;
+      await storage.deleteCase(caseId);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Start a new case session - protected
   app.post("/api/sessions/start", isAuthenticated, async (req: any, res) => {
     try {
