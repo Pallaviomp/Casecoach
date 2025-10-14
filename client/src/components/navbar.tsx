@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Link, useLocation } from "wouter";
-import { BookOpen, Home, BarChart3, LogIn, LogOut, User, CheckCircle } from "lucide-react";
+import { BookOpen, Home, BarChart3, LogIn, LogOut, User, CheckCircle, Settings } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 
 export function Navbar() {
@@ -66,6 +66,17 @@ export function Navbar() {
                   >
                     <CheckCircle className="h-4 w-4" />
                     <span className="hidden sm:inline">My Cases</span>
+                  </Button>
+                </Link>
+                <Link href="/admin/cases">
+                  <Button 
+                    variant={location === "/admin/cases" ? "default" : "ghost"}
+                    size="default"
+                    className="gap-2 h-10"
+                    data-testid="link-admin"
+                  >
+                    <Settings className="h-4 w-4" />
+                    <span className="hidden sm:inline">Admin</span>
                   </Button>
                 </Link>
               </>
