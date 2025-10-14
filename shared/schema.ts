@@ -51,7 +51,21 @@ export const insertCaseSchema = createInsertSchema(cases).omit({
   id: true,
 });
 
+export const updateCaseSchema = z.object({
+  title: z.string().optional(),
+  department: z.string().optional(),
+  industry: z.string().optional(),
+  difficulty: z.string().optional(),
+  description: z.string().optional(),
+  context: z.string().optional(),
+  objectives: z.array(z.string()).optional(),
+  keyQuestions: z.array(z.string()).optional(),
+  estimatedTime: z.number().optional(),
+  thumbnailCategory: z.string().optional(),
+});
+
 export type InsertCase = z.infer<typeof insertCaseSchema>;
+export type UpdateCase = z.infer<typeof updateCaseSchema>;
 export type Case = typeof cases.$inferSelect;
 
 // Case Sessions Table

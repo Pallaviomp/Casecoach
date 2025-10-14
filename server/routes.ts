@@ -4,7 +4,7 @@ import { storage } from "./storage";
 import { generateHint, generateFeedback, generatePerformanceAnalysis, generatePersonalizedSummary } from "./openai";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
-import { insertCaseSchema } from "@shared/schema";
+import { insertCaseSchema, updateCaseSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
@@ -58,7 +58,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new case - protected (admin only)
   app.post("/api/cases", isAuthenticated, async (req: any, res) => {
     try {
-      const validatedData = insertCaseSchema.parse(req.body);
+      // Transform string fields to arrays if needed
+      const body = { ...req.body };
+      if (typeof body.objectives === 'string') {
+        body.objectives = body.objectives.split('\n').filter((s: string) => s.trim());
+      }
+      if (typeof body.keyQuestions === 'string') {
+        body.keyQuestions = body.keyQuestions.split('\n').filter((s: string) => s.trim());
+      }
+      
+      const validatedData = insertCaseSchema.parse(body);
       const newCase = await storage.createCase(validatedData);
       res.json(newCase);
     } catch (error: any) {
@@ -73,7 +82,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/cases/:id", isAuthenticated, async (req: any, res) => {
     try {
       const caseId = req.params.id;
-      const validatedData = insertCaseSchema.partial().parse(req.body);
+      
+      // Transform string fields to arrays if needed (allow empty arrays)
+      const body = { ...req.body };
+      if (typeof body.objectives === 'string') {
+        body.objectives = body.objectives.split('\n').filter((s: string) => s.trim());
+      }
+      if (typeof body.keyQuestions === 'string') {
+        body.keyQuestions = body.keyQuestions.split('\n').filter((s: string) => s.trim());
+      }
+      
+      const validatedData = updateCaseSchema.parse(body);
       const updatedCase = await storage.updateCase(caseId, validatedData);
       if (!updatedCase) {
         return res.status(404).json({ error: "Case not found" });
