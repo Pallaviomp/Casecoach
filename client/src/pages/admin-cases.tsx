@@ -435,12 +435,12 @@ export default function AdminCases() {
             <Button
               onClick={handleSubmit}
               disabled={createMutation.isPending || updateMutation.isPending}
-              data-testid="button-save"
+              data-testid={editingCase ? "button-update-case" : "button-create-case"}
             >
               {(createMutation.isPending || updateMutation.isPending) && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
-              {editingCase ? "Update" : "Create"}
+              {editingCase ? "Update Case" : "Create Case"}
             </Button>
           </DialogFooter>
         </DialogContent>
