@@ -43,6 +43,7 @@ export const cases = pgTable("cases", {
   context: text("context").notNull(),
   objectives: text("objectives").array().notNull(),
   keyQuestions: text("key_questions").array().notNull(),
+  frameworks: text("frameworks").array().notNull().default(sql`ARRAY[]::text[]`), // Recommended frameworks like MECE, 4Ps, etc.
   estimatedTime: integer("estimated_time").notNull(), // in minutes
   thumbnailCategory: text("thumbnail_category").notNull(), // finance, marketing, operations, strategy
 });
@@ -60,6 +61,7 @@ export const updateCaseSchema = z.object({
   context: z.string().optional(),
   objectives: z.array(z.string()).optional(),
   keyQuestions: z.array(z.string()).optional(),
+  frameworks: z.array(z.string()).optional(),
   estimatedTime: z.number().optional(),
   thumbnailCategory: z.string().optional(),
 });
