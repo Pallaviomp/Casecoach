@@ -52,6 +52,7 @@ interface Case {
   context: string;
   objectives: string[];
   keyQuestions: string[];
+  frameworks: string[];
   estimatedTime: number;
   thumbnailCategory: string;
 }
@@ -73,6 +74,7 @@ export default function AdminCases() {
     context: "",
     objectives: "",
     keyQuestions: "",
+    frameworks: "",
     estimatedTime: 30,
     thumbnailCategory: "finance",
   });
@@ -89,6 +91,7 @@ export default function AdminCases() {
         ...data,
         objectives: data.objectives.split("\n").filter((s: string) => s.trim()),
         keyQuestions: data.keyQuestions.split("\n").filter((s: string) => s.trim()),
+        frameworks: data.frameworks.split("\n").filter((s: string) => s.trim()),
       });
     },
     onSuccess: () => {
@@ -109,6 +112,7 @@ export default function AdminCases() {
         ...data,
         objectives: data.objectives.split("\n").filter((s: string) => s.trim()),
         keyQuestions: data.keyQuestions.split("\n").filter((s: string) => s.trim()),
+        frameworks: data.frameworks.split("\n").filter((s: string) => s.trim()),
       });
     },
     onSuccess: () => {
@@ -148,6 +152,7 @@ export default function AdminCases() {
       context: "",
       objectives: "",
       keyQuestions: "",
+      frameworks: "",
       estimatedTime: 30,
       thumbnailCategory: "finance",
     });
@@ -166,6 +171,7 @@ export default function AdminCases() {
         context: caseData.context,
         objectives: caseData.objectives.join("\n"),
         keyQuestions: caseData.keyQuestions.join("\n"),
+        frameworks: caseData.frameworks.join("\n"),
         estimatedTime: caseData.estimatedTime,
         thumbnailCategory: caseData.thumbnailCategory,
       });
@@ -406,6 +412,18 @@ export default function AdminCases() {
                 placeholder="Question 1?&#10;Question 2?&#10;Question 3?"
                 rows={3}
                 data-testid="input-questions"
+              />
+            </div>
+
+            <div className="grid gap-2">
+              <Label htmlFor="frameworks">Recommended Frameworks (one per line)</Label>
+              <Textarea
+                id="frameworks"
+                value={formData.frameworks}
+                onChange={(e) => setFormData({ ...formData, frameworks: e.target.value })}
+                placeholder="MECE&#10;Profitability Tree&#10;Porter's Five Forces&#10;4Ps Marketing"
+                rows={3}
+                data-testid="input-frameworks"
               />
             </div>
 
