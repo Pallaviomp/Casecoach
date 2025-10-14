@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { generateHint, generateFeedback, generatePerformanceAnalysis, generatePersonalizedSummary } from "./openai";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { z } from "zod";
+import { insertCaseSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup authentication
@@ -57,10 +58,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create new case - protected (admin only)
   app.post("/api/cases", isAuthenticated, async (req: any, res) => {
     try {
-      const caseData = req.body;
-      const newCase = await storage.createCase(caseData);
+      const validatedData = insertCaseSchema.parse(req.body);
+      const newCase = await storage.createCase(validatedData);
       res.json(newCase);
     } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid case data", details: error.errors });
+      }
       res.status(500).json({ error: error.message });
     }
   });
@@ -69,13 +73,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/cases/:id", isAuthenticated, async (req: any, res) => {
     try {
       const caseId = req.params.id;
-      const updates = req.body;
-      const updatedCase = await storage.updateCase(caseId, updates);
+      const validatedData = insertCaseSchema.partial().parse(req.body);
+      const updatedCase = await storage.updateCase(caseId, validatedData);
       if (!updatedCase) {
         return res.status(404).json({ error: "Case not found" });
       }
       res.json(updatedCase);
     } catch (error: any) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: "Invalid case data", details: error.errors });
+      }
       res.status(500).json({ error: error.message });
     }
   });
