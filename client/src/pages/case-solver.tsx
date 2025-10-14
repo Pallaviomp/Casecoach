@@ -290,6 +290,27 @@ export default function CaseSolver() {
                   </ul>
                 </Card>
 
+                {caseData.frameworks && caseData.frameworks.length > 0 && (
+                  <Card className="mb-6 p-6 bg-accent/5 border-primary/20">
+                    <h2 className="mb-3 font-serif text-xl font-bold text-foreground">Recommended Frameworks</h2>
+                    <p className="mb-3 text-sm text-muted-foreground">
+                      Consider using these frameworks to structure your analysis:
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {caseData.frameworks.map((framework, i) => (
+                        <Badge 
+                          key={i} 
+                          variant="outline" 
+                          className="bg-primary/5 border-primary/30 text-primary"
+                          data-testid={`badge-framework-${i}`}
+                        >
+                          {framework}
+                        </Badge>
+                      ))}
+                    </div>
+                  </Card>
+                )}
+
                 {isAuthenticated && (
                   <Card className="p-6">
                     <div className="mb-3 flex items-center justify-between">
